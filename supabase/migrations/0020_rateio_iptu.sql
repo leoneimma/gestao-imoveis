@@ -9,6 +9,13 @@
 -- * Sala de uso do proprietário: a parte fica inteira com quem usa.
 -- * Sala vaga ou de temporada: a parte é dividida entre os proprietários pelo percentual de cada um.
 -- * O saldo entre os proprietários é acertado uma vez por ano.
+--
+-- Substitui a 0010, que nunca foi aplicada em produção. Correções:
+-- * Contrato com várias salas: a parte mensal é dividida entre as salas pela área, como faz
+--   gerar_lancamentos. Antes, cada sala recebia o valor do contrato inteiro.
+-- * Operador também pode recalcular: a função apaga e regrava com permissão própria. Antes, as
+--   regras de acesso ignoravam a exclusão sem avisar, e os valores ficavam repetidos.
+-- * A soma das salas fecha com o total dos carnês ao centavo.
 
 -- ---------------------------------------------------------------------
 -- Resultado do rateio por sala e ano
@@ -81,7 +88,7 @@ $$;
 -- Rateio do IPTU de um ano: calcula, grava e aplica nos contratos
 -- ---------------------------------------------------------------------
 create or replace function public.ratear_iptu(p_imovel uuid, p_ano integer)
-returns jsonb language plpgsql security invoker set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_ini date := make_date(p_ano, 1, 1);
   v_fim date := make_date(p_ano, 12, 31);
@@ -95,11 +102,14 @@ declare
   v_atualizados integer := 0;
   v_diferencas integer := 0;
   n integer;
-  v_dif numeric;
   v_prox date;
 begin
   if not public.pode_lancar() then
     raise exception 'Sem permissão para ratear o IPTU';
+  end if;
+  -- a função não passa pelas regras de acesso das tabelas; confere aqui se a pessoa vê o imóvel
+  if not exists (select 1 from imovel i where i.id = p_imovel and (i.nos_alugueis or public.pode_ver_patrimonio())) then
+    raise exception 'Imóvel não encontrado.';
   end if;
   if p_ano < 2027 then
     raise exception 'O rateio do IPTU por área vale a partir de 2027.';
@@ -110,7 +120,7 @@ begin
   from iptu_anual a join matricula_iptu m on m.id = a.matricula_id
   where m.imovel_id = p_imovel and a.ano <= p_ano;
   if v_ref is null then
-    raise exception 'Não há valor de IPTU lançado para esta edificação.';
+    raise exception 'Não há valor de IPTU lançado para este imóvel.';
   end if;
 
   select sum(a.valor_anual) into v_total
@@ -120,7 +130,7 @@ begin
   select sum(coalesce(area_total_m2, area_privativa_m2, 0)) into v_base
   from unidade where imovel_id = p_imovel;
   if coalesce(v_base, 0) = 0 then
-    raise exception 'As salas desta edificação não têm área cadastrada.';
+    raise exception 'As salas deste imóvel não têm área cadastrada.';
   end if;
 
   -- 1) rateio por sala
@@ -146,6 +156,10 @@ begin
     order by c.inicio desc limit 1
   ) ct on true
   where u.imovel_id = p_imovel;
+
+  -- arredondamento: a maior sala fica com a diferença, para fechar com os carnês
+  update rateio_iptu x set valor_anual = x.valor_anual + v_total - (select sum(valor_anual) from rateio_iptu where imovel_id = p_imovel and ano = p_ano)
+  where x.id = (select id from rateio_iptu where imovel_id = p_imovel and ano = p_ano order by area_m2 desc, unidade_id limit 1);
 
   -- valor padrão da sala (usado nas salas de uso do proprietário)
   if p_ano >= extract(year from v_hoje) then
@@ -186,48 +200,72 @@ begin
                   case when v_ref <> p_ano then format(' (estimativa com o IPTU %s)', v_ref) else '' end)
     from contrato c where c.id = r.contrato_id;
 
+    -- quanto cabe a cada lançamento do ano: a parcela do mês é dividida pela área das salas
+    -- lançadas naquele mês, e a maior sala fica com o arredondamento
+    drop table if exists _iptu_alvo;
+    create temp table _iptu_alvo on commit drop as
+    with l as (
+      select l.id, l.unidade_id, l.competencia, l.valor, l.status,
+             coalesce(u.area_total_m2, u.area_privativa_m2, 0)
+               / count(*) over (partition by l.competencia, l.unidade_id) as peso,
+             exists (select 1 from pagamento_alocacao a where a.lancamento_id = l.id) as pago
+      from lancamento l left join unidade u on u.id = l.unidade_id
+      where l.contrato_id = r.contrato_id and l.conta = 'IPTU'
+        and l.competencia between v_ini and v_fim
+        and l.status not in ('cancelado', 'rateio')
+        and l.descricao is distinct from format('Diferença do IPTU %s', p_ano)
+    ), p as (
+      select l.*, sum(peso) over (partition by competencia) as total,
+             count(*) over (partition by competencia) as qtd,
+             row_number() over (partition by competencia order by peso desc, id) as ordem
+      from l
+    ), d as (
+      select p.*, round(r.mensal * case when total > 0 then peso / total else 1.0 / qtd end, 2) as parte from p
+    )
+    select id, unidade_id, valor, status, pago,
+           case when ordem = 1 then r.mensal - (sum(parte) over (partition by competencia) - parte) else parte end as alvo
+    from d;
+
     -- lançamentos já gerados no ano e ainda sem pagamento: novo valor
-    update lancamento l set valor = r.mensal,
+    update lancamento l set valor = x.alvo,
            observacao = format('IPTU %s rateado por área%s', p_ano,
                                case when v_ref <> p_ano then format(' (estimativa com o IPTU %s)', v_ref) else '' end)
-    where l.contrato_id = r.contrato_id and l.conta = 'IPTU'
-      and l.competencia between v_ini and v_fim
-      and l.status in ('aberto', 'parcial', 'pago')
-      and l.descricao is distinct from format('Diferença do IPTU %s', p_ano)
-      and l.valor <> r.mensal
-      and not exists (select 1 from pagamento_alocacao a where a.lancamento_id = l.id);
+    from _iptu_alvo x
+    where x.id = l.id and not x.pago and x.status <> 'isento' and l.valor <> x.alvo;
     get diagnostics n = row_count; v_atualizados := v_atualizados + n;
 
-    -- meses já pagos com o valor antigo: a diferença vai num lançamento à parte
+    -- meses já pagos com o valor antigo: a diferença de cada sala vai num lançamento à parte
     delete from lancamento l
     where l.contrato_id = r.contrato_id and l.conta = 'IPTU' and l.origem = 'manual'
       and l.descricao = format('Diferença do IPTU %s', p_ano)
       and not exists (select 1 from pagamento_alocacao a where a.lancamento_id = l.id);
 
-    select coalesce(sum(case when l.descricao = format('Diferença do IPTU %s', p_ano) then -l.valor
-                             else r.mensal - l.valor end), 0)
-      into v_dif
-    from lancamento l
-    where l.contrato_id = r.contrato_id and l.conta = 'IPTU'
-      and l.competencia between v_ini and v_fim
-      and l.status not in ('cancelado', 'isento', 'rateio')
-      and exists (select 1 from pagamento_alocacao a where a.lancamento_id = l.id);
-
-    if abs(v_dif) >= 0.01 then
-      insert into lancamento (contrato_id, unidade_id, competencia, conta, descricao, valor, vencimento,
-                              beneficiario_id, responsavel_id, status, origem, observacao)
-      select c.id,
-             (select cu.unidade_id from contrato_unidade cu join unidade u on u.id = cu.unidade_id
-               where cu.contrato_id = c.id order by u.codigo limit 1),
-             v_comp_dif, 'IPTU', format('Diferença do IPTU %s', p_ano), round(v_dif, 2),
-             public.vencimento_contrato(c.id, v_comp_dif),
-             c.beneficiario_id,
-             (select cp.pessoa_id from contrato_parte cp where cp.contrato_id = c.id and cp.papel = 'locatario'
-               order by cp.principal desc limit 1),
-             'aberto', 'manual', 'Meses já pagos com o valor anterior do IPTU'
-      from contrato c where c.id = r.contrato_id;
-      v_diferencas := v_diferencas + 1;
-    end if;
+    insert into lancamento (contrato_id, unidade_id, competencia, conta, descricao, valor, vencimento,
+                            beneficiario_id, responsavel_id, status, origem, observacao)
+    select c.id, d.unidade_id, m.comp, 'IPTU', format('Diferença do IPTU %s', p_ano), sum(d.dif),
+           public.vencimento_contrato(c.id, m.comp),
+           c.beneficiario_id,
+           (select cp.pessoa_id from contrato_parte cp where cp.contrato_id = c.id and cp.papel = 'locatario'
+             order by cp.principal desc limit 1),
+           'aberto', 'manual', 'Meses já pagos com o valor anterior do IPTU'
+    from contrato c
+    cross join lateral (
+      select x.unidade_id, x.alvo - x.valor as dif from _iptu_alvo x where x.pago and x.status <> 'isento'
+      union all
+      -- diferenças que já foram pagas
+      select l.unidade_id, -l.valor from lancamento l
+      where l.contrato_id = c.id and l.conta = 'IPTU' and l.status <> 'cancelado'
+        and l.descricao = format('Diferença do IPTU %s', p_ano)
+    ) d
+    -- entra no último mês já gerado: num mês ainda não gerado, impediria a criação do IPTU dele
+    cross join lateral (
+      select max(l.competencia) as comp from lancamento l
+      where l.contrato_id = c.id and l.conta = 'IPTU' and l.status <> 'cancelado' and l.competencia <= v_comp_dif
+    ) m
+    where c.id = r.contrato_id and m.comp is not null
+    group by c.id, d.unidade_id, m.comp
+    having abs(sum(d.dif)) >= 0.01;
+    get diagnostics n = row_count; v_diferencas := v_diferencas + n;
   end loop;
 
   -- 3) salas de uso do proprietário: lançamentos de rateio ainda não pagos
