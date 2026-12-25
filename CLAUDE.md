@@ -226,7 +226,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - O imóvel escolhido no menu lateral vale para todas as telas e fica guardado no aparelho.
 - **Alugado é só o que tem contrato em vigor.** Isso nunca é marcado à mão.
 - Todo titular do patrimônio está em `pessoa`. As partes antigas dos atos que não são titulares ficam só em `pat_ato_parte`, que é restrita.
-- Titular falecido continua como titular até o inventário constar da matrícula. A data fica em `pessoa.data_obito`, e a ficha do imóvel avisa.
+- Titular falecido continua como titular até o inventário constar da matrícula. A data fica em `pessoa.data_obito`, e a ficha do imóvel avisa. Na tela Pessoas, só o administrador vê e altera a data; no Patrimônio, vê quem tem a permissão da área.
 - Percentual nos aluguéis (`imovel_proprietario`) é diferente da propriedade no cartório (`pat_titularidade`). Não misturar.
 
 ### Lançamentos e pagamentos
@@ -261,6 +261,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - O patrimônio depende da permissão "Vê o patrimônio", e só o administrador o altera.
 
 ### Padrão das telas
+- CPF aparece como 000.000.000-00 e CNPJ como 00.000.000/0000-00, na tela e enquanto se digita (`cpfCnpj` e `DocumentoCampo`). O banco guarda só os algarismos.
 - Vírgula decimal ao digitar e ao mostrar: "1.500" é mil e quinhentos. Rótulos com a unidade, como (m²) e (R$).
 - Tabelas com cabeçalho azul-claro, linhas alternadas em branco e cinza e totais em verde-claro.
 - Exclusão sempre com confirmação na própria tela, em dois toques. Não usar a janela de confirmação do navegador, que falha em alguns celulares.

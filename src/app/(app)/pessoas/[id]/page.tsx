@@ -4,6 +4,7 @@ import { data, hojeBrasil } from "@/lib/format";
 import { Titulo, Campo, Aviso } from "@/components/ui";
 import { EnderecoCampos } from "@/components/EnderecoCampos";
 import { ColarDados } from "@/components/ColarDados";
+import { DocumentoCampo } from "@/components/DocumentoCampo";
 import { Documentos, type Anexo } from "@/components/Documentos";
 import { salvarPessoa, adicionarRepresentante, removerRepresentante } from "../acoes";
 import { BotaoConfirmar } from "@/components/BotaoConfirmar";
@@ -13,10 +14,12 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
   const { ok, erro } = await searchParams;
   const { supabase, papel } = await sessao();
   const nova = id === "nova";
+  const admin = papel === "admin";
   const { data: p } = nova ? { data: null } : await supabase.from("pessoa").select("*").eq("id", id).single();
   const { data: contratos } = nova ? { data: [] } : await supabase
     .from("contrato_parte").select("papel, contrato:contrato_id(id, codigo, status)").eq("pessoa_id", id);
   const ro = !podeLancar(papel);
+  if (p && !admin) delete p.data_obito; // só o administrador vê; assim a data nem chega ao navegador
   type Rep = { id: string; cargo: string | null; principal: boolean; outro: { id: string; nome: string } | null };
   const [{ data: representantes }, { data: representa }, { data: pfs }] = nova ? [{ data: [] }, { data: [] }, { data: [] }] : await Promise.all([
     supabase.from("pessoa_representante").select("id, cargo, principal, outro:representante_id(id, nome)").eq("empresa_id", id),
@@ -41,7 +44,7 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
             <Campo label="Tipo"><select className="input" name="tipo" defaultValue={p?.tipo ?? "PF"}><option>PF</option><option>PJ</option></select></Campo>
             <Campo label="Nome completo / razão social" className="md:col-span-3"><input className="input" name="nome" required defaultValue={p?.nome ?? ""} /></Campo>
             <Campo label="Nome para saudação" className="md:col-span-2"><input className="input" name="nome_curto" defaultValue={p?.nome_curto ?? ""} /></Campo>
-            <Campo label="CPF/CNPJ" className="md:col-span-2"><input className="input" name="documento" defaultValue={p?.documento ?? ""} /></Campo>
+            <Campo label="CPF/CNPJ" className="md:col-span-2"><DocumentoCampo name="documento" inicial={p?.documento} /></Campo>
             <Campo label="RG"><input className="input" name="rg" defaultValue={p?.rg ?? ""} /></Campo>
             <Campo label="Nacionalidade"><input className="input" name="nacionalidade" defaultValue={p?.nacionalidade ?? "brasileira"} /></Campo>
             <Campo label="Profissão"><input className="input" name="profissao" defaultValue={p?.profissao ?? ""} /></Campo>
@@ -54,8 +57,8 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
           </div>
           <EnderecoCampos inicial={p ?? undefined} />
           <Campo label="Observação"><textarea className="input" rows={2} name="observacao" defaultValue={p?.observacao ?? ""} /></Campo>
-          {/* Uso raro: fica por último e fora da tecla Tab, para não ser preenchido sem querer. */}
-          <Campo label="Data de óbito (só pessoa física)" className="w-full sm:max-w-xs"><input className="input" type="date" name="data_obito" tabIndex={-1} max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>
+          {/* Só para o administrador. Uso raro: fica por último e fora da tecla Tab, para não ser preenchido sem querer. */}
+          {admin && <Campo label="Data de óbito (só pessoa física)" className="w-full sm:max-w-xs"><input className="input" type="date" name="data_obito" tabIndex={-1} max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>}
           {!ro && <div><button className="btn">Salvar</button></div>}
         </fieldset>
       </form>

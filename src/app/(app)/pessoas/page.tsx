@@ -20,7 +20,7 @@ export default async function Pessoas({ searchParams }: { searchParams: Promise<
             <tbody>
               {pessoas.map((p) => (
                 <tr key={p.id}>
-                  <td><Link className="link" href={`/pessoas/${p.id}`}>{p.nome}</Link>{p.data_obito && <> <span className="badge bg-slate-200 text-slate-700">óbito em {data(p.data_obito)}</span></>}</td>
+                  <td><Link className="link" href={`/pessoas/${p.id}`}>{p.nome}</Link>{papel === "admin" && p.data_obito && <> <span className="badge bg-slate-200 text-slate-700">óbito em {data(p.data_obito)}</span></>}</td>
                   <td>{p.tipo}</td><td>{p.email}</td><td>{p.whatsapp}</td>
                   <td>{p.municipio_nome}{p.uf ? `/${p.uf}` : ""}</td>
                 </tr>
