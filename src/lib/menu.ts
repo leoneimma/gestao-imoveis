@@ -14,38 +14,26 @@ export const GRUPOS: GrupoMenu[] = [
     ],
   },
   {
-    titulo: "Contratos",
-    cor: "emerald",
+    titulo: "Cadastros",
+    cor: "sky",
     itens: [
-      { href: "/contratos", label: "Contratos", icone: "contratos", descricao: "Locações ativas e encerradas, com partes, salas/apts, valores vigentes e índices de reajuste.", ajuda: "contratos" },
-      { href: "/reajustes", label: "Reajustes", icone: "reajustes", descricao: "Cálculo dos reajustes anuais pelos índices oficiais (IGP-M, IPCA, IVAR…).", ajuda: "reajustes" },
-      { href: "/documentos", label: "Documentos", icone: "documentos", descricao: "Gera contratos e notificações em Word a partir dos modelos.", ajuda: "documentos" },
+      { href: "/patrimonio", label: "Patrimônio", icone: "patrimonio", descricao: "Todos os imóveis, alugados ou não, com matrículas, atos, titulares e certidões.", ajuda: "patrimonio", patrimonio: true },
+      { href: "/imoveis", label: "Imóveis e salas/apts", icone: "imoveis", descricao: "Todos os imóveis, alugados ou não, com endereço, suas salas/apts, áreas, inscrições de IPTU e proprietários.", ajuda: "imoveis" },
+      { href: "/pessoas", label: "Pessoas", icone: "pessoas", descricao: "Locatários, proprietários, fiadores e imobiliárias, com contatos.", ajuda: "pessoas" },
+      { href: "/indices", label: "Índices", icone: "indices", descricao: "Valores mensais dos índices econômicos, atualizados do Banco Central.", ajuda: "indices" },
     ],
   },
   {
     titulo: "Financeiro",
     cor: "amber",
     itens: [
+      { href: "/contratos", label: "Contratos", icone: "contratos", descricao: "Locações ativas e encerradas, com partes, salas/apts, valores vigentes e índices de reajuste.", ajuda: "contratos" },
+      { href: "/reajustes", label: "Reajustes", icone: "reajustes", descricao: "Cálculo dos reajustes anuais pelos índices oficiais (IGP-M, IPCA, IVAR…).", ajuda: "reajustes" },
+      { href: "/documentos", label: "Documentos", icone: "documentos", descricao: "Gera contratos e notificações em Word a partir dos modelos.", ajuda: "documentos" },
       { href: "/despesas", label: "Despesas", icone: "despesas", descricao: "Gastos do prédio (elevador, limpeza, IPTU, obras) e a divisão entre as salas/apts.", ajuda: "despesas" },
       { href: "/iptu", label: "IPTU e rateio", icone: "iptu", descricao: "Valor do IPTU de cada ano, divisão entre as salas/apts pela área e acerto anual entre os proprietários.", ajuda: "iptu" },
       { href: "/temporada", label: "Temporada", icone: "temporada", descricao: "Reservas das salas/apts alugadas por temporada (estilo Airbnb).", ajuda: "temporada" },
       { href: "/relatorios", label: "Relatórios", icone: "relatorios", descricao: "Rendimentos por beneficiário (para o Imposto de Renda) e inadimplência.", ajuda: "relatorios" },
-    ],
-  },
-  {
-    titulo: "Patrimônio",
-    cor: "rose",
-    itens: [
-      { href: "/patrimonio", label: "Patrimônio", icone: "patrimonio", descricao: "Todos os imóveis, alugados ou não, com matrículas, atos, titulares e certidões.", ajuda: "patrimonio", patrimonio: true },
-    ],
-  },
-  {
-    titulo: "Cadastros",
-    cor: "sky",
-    itens: [
-      { href: "/imoveis", label: "Imóveis e salas/apts", icone: "imoveis", descricao: "Todos os imóveis, alugados ou não, com endereço, suas salas/apts, áreas, inscrições de IPTU e proprietários.", ajuda: "imoveis" },
-      { href: "/pessoas", label: "Pessoas", icone: "pessoas", descricao: "Locatários, proprietários, fiadores e imobiliárias, com contatos.", ajuda: "pessoas" },
-      { href: "/indices", label: "Índices", icone: "indices", descricao: "Valores mensais dos índices econômicos, atualizados do Banco Central.", ajuda: "indices" },
     ],
   },
   {

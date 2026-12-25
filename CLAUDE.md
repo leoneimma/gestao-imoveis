@@ -66,10 +66,8 @@ Rotina automática: `vercel.json` chama `/api/cron/indices` todo dia às 9h UTC 
 | Grupo do menu | Telas (caminho) |
 |---|---|
 | Dia a dia | Painel (`/`), Lançamentos (`/lancamentos`), Cobranças (`/cobrancas`) |
-| Contratos | Contratos (`/contratos`), Reajustes (`/reajustes`), Documentos (`/documentos`) |
-| Financeiro | Despesas (`/despesas`), IPTU e rateio (`/iptu`), Temporada (`/temporada`), Relatórios (`/relatorios`) |
-| Patrimônio | Patrimônio (`/patrimonio`) e Enviar PDFs (`/patrimonio/enviar`), só para quem tem a permissão |
-| Cadastros | Imóveis e salas/apts (`/imoveis`), Pessoas (`/pessoas`), Índices (`/indices`) |
+| Cadastros | Patrimônio (`/patrimonio`) e Enviar PDFs (`/patrimonio/enviar`), só para quem tem a permissão, Imóveis e salas/apts (`/imoveis`), Pessoas (`/pessoas`), Índices (`/indices`) |
+| Financeiro | Contratos (`/contratos`), Reajustes (`/reajustes`), Documentos (`/documentos`), Despesas (`/despesas`), IPTU e rateio (`/iptu`), Temporada (`/temporada`), Relatórios (`/relatorios`) |
 | Sistema | Ajuda e manual (`/ajuda`), Administração (`/admin`) e Importar planilha (`/admin/importar`), só para administrador |
 
 ### Variáveis de ambiente (nomes, nunca os valores)
