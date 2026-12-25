@@ -101,7 +101,7 @@ npm run build
 
 ## Mapa de dados
 
-Situação em produção, conferida em 25/12/2026: 46 tabelas, migrações 0001 a 0009 e 0011 a 0019 aplicadas. A **0010 não existe mais**: nunca foi aplicada e foi substituída pela 0020, com o cálculo corrigido. A **0020 ainda não foi aplicada**: `rateio_iptu` e `acerto_proprietario` existem no código, mas não no banco, e por isso a tela IPTU e rateio não funciona. Só aplicar com autorização do dono.
+Situação em produção, conferida em 25/12/2026: 48 tabelas, migrações 0001 a 0009 e 0011 a 0020 aplicadas. A 0010 não existe: foi substituída pela 0020, com o cálculo corrigido, antes de ser aplicada.
 
 Toda semana é feita uma cópia do banco, com teste de restauração, guardada fora do repositório. A cópia não inclui os arquivos enviados (contratos, documentos e PDFs das matrículas).
 
@@ -141,8 +141,8 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 | `matricula_iptu` | Inscrições de IPTU e a área de cada uma | `imovel` |
 | `iptu_anual` | Valor do IPTU de cada inscrição, por ano | `matricula_iptu` |
 | `leitura_consumo` | Leituras de luz e água | `unidade` |
-| `rateio_iptu` (não criada) | Parte de cada sala no IPTU do ano e quem paga | `imovel`, `unidade`, `contrato`, `proprietario` |
-| `acerto_proprietario` (não criada) | Quitação do saldo anual entre os proprietários | `imovel`, `proprietario`, `tipo_conta` |
+| `rateio_iptu` | Parte de cada sala no IPTU do ano e quem paga | `imovel`, `unidade`, `contrato`, `proprietario` |
+| `acerto_proprietario` | Quitação do saldo anual entre os proprietários | `imovel`, `proprietario`, `tipo_conta` |
 
 ### Contratos
 
@@ -208,7 +208,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - `vw_lancamento_saldo`: lançamento com valor pago, saldo e situação. **Para saber o que está pago, usar `situacao` desta visão.** A coluna `status` da tabela fica `aberto` mesmo depois do pagamento.
 - `vw_pat_onus_vigente`: ônus ainda em vigor.
 - `gerar_lancamentos(competência)`: cria os lançamentos do mês sem duplicar.
-- `ratear_iptu(imóvel, ano)` e `acerto_iptu(imóvel, ano)` (na 0020, ainda não aplicada): dividem o IPTU e calculam o saldo entre os proprietários. A primeira grava com permissão própria e confere dentro dela se a pessoa pode lançar e ver o imóvel.
+- `ratear_iptu(imóvel, ano)` e `acerto_iptu(imóvel, ano)`: dividem o IPTU e calculam o saldo entre os proprietários. A primeira grava com permissão própria e confere dentro dela se a pessoa pode lançar e ver o imóvel.
 - `valor_vigente(contrato, conta, data)`: valor válido naquela data.
 - `papel_atual`, `pode_ler`, `pode_lancar`, `e_admin`, `pode_ver_patrimonio`, `pode_editar_patrimonio`: usadas nas políticas de acesso.
 - Travas no banco: contrato, despesa, rateio e lançamento não aceitam sala de outro imóvel; quem usa a sala precisa ser proprietário do imóvel; o nome do imóvel é único, sem diferenciar maiúsculas nem espaços.
