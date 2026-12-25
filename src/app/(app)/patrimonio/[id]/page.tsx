@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { exigirVerPatrimonio } from "@/lib/auth";
-import { data, moeda, numero } from "@/lib/format";
+import { cpfCnpj, data, moeda, numero } from "@/lib/format";
 import { CLASSIFICACOES, DIREITOS, SITUACOES, codigoAto, mostrarFracao, nomeRegistro, somaInteiro, valorAto } from "@/lib/patrimonio";
 import { Aviso, Badge, Campo, LinkBtn, Titulo } from "@/components/ui";
 import { VIGENCIA, emVigor, type ContratoVigencia } from "@/lib/ocupacao";
 import { BotaoConfirmar } from "@/components/BotaoConfirmar";
+import { DocumentoCampo } from "@/components/DocumentoCampo";
 import { excluirTitularidade, salvarTitularidade } from "../acoes";
 import { salvarMatricula } from "../../imoveis/acoes";
 import { FormImovel, FormRegistro } from "../formularios";
@@ -15,7 +16,6 @@ type Titularidade = { id: string; titular_id: string; direito: string; fracao_nu
 type Ato = { id: string; tipo: string; numero: number; data: string | null; natureza: string; valor: number | null; moeda: string; onus: boolean; cancelado_por_id: string | null; conferido_em: string | null };
 type Registro = Record<string, unknown> & { id: string; tipo: string; numero: string; denominacao: string | null; cartorio: string; area_m2: number | null; descricao: string | null; pat_ato: Ato[]; pat_arquivo: { id: string; nome: string; caminho: string | null }[]; pat_certidao: { id: string; emitida_em: string | null; folhas_recebidas: number | null; folhas_total: number | null }[] };
 
-const documentoFmt = (d: string | null) => (!d ? "" : d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5"));
 
 export default async function FichaImovel({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const { id } = await params;
@@ -142,7 +142,7 @@ function TabelaTitulares({ linhas, imovelId, titulares, podeEditar }: { linhas: 
         <thead><tr><th>Titular</th><th>Direito</th><th className="num">Fração</th><th>Período</th><th>Observação</th>{podeEditar && <th></th>}</tr></thead>
         <tbody>{linhas.map((t) => (
           <tr key={t.id}>
-            <td>{t.pat_titular.pessoa ? <Link className="link" href={`/pessoas/${t.pat_titular.pessoa.id}`}>{t.pat_titular.nome}</Link> : t.pat_titular.nome}<div className="text-xs text-slate-500">{documentoFmt(t.pat_titular.documento)}</div></td>
+            <td>{t.pat_titular.pessoa ? <Link className="link" href={`/pessoas/${t.pat_titular.pessoa.id}`}>{t.pat_titular.nome}</Link> : t.pat_titular.nome}<div className="text-xs text-slate-500">{cpfCnpj(t.pat_titular.documento)}</div></td>
             <td>{DIREITOS[t.direito]}</td>
             <td className="num whitespace-nowrap">{mostrarFracao(t.fracao_num, t.fracao_den)}{t.presumida && <div><span className="badge bg-amber-100 text-amber-800">presumida</span></div>}</td>
             <td>{t.inicio ? `desde ${data(t.inicio)}` : ""}{t.fim ? ` até ${data(t.fim)}` : ""}</td>
@@ -164,7 +164,7 @@ function FormTitularidade({ t, imovelId, titulares }: { t?: Titularidade; imovel
       {t && <input type="hidden" name="id" value={t.id} />}
       <input type="hidden" name="imovel_id" value={imovelId} />
       <Campo label="Titular"><select className="input" name="titular_id" defaultValue={t?.titular_id ?? ""}><option value="">novo titular (preencha ao lado)</option>{titulares.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></Campo>
-      {!t && <><Campo label="Nome do novo titular"><input className="input" name="novo_nome" /></Campo><Campo label="CPF ou CNPJ do novo titular"><input className="input" name="novo_documento" inputMode="numeric" /></Campo></>}
+      {!t && <><Campo label="Nome do novo titular"><input className="input" name="novo_nome" /></Campo><Campo label="CPF ou CNPJ do novo titular"><DocumentoCampo name="novo_documento" /></Campo></>}
       <Campo label="Direito"><select className="input" name="direito" defaultValue={t?.direito ?? "plena"}>{Object.entries(DIREITOS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Campo>
       <Campo label="Fração (1/3 ou 33,5)"><input className="input" name="fracao" required defaultValue={t ? `${t.fracao_num}/${t.fracao_den}` : ""} /></Campo>
       <Campo label="Desde"><input className="input" type="date" name="inicio" defaultValue={t?.inicio ?? ""} /></Campo>

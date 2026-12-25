@@ -4,6 +4,7 @@ import { data, hojeBrasil } from "@/lib/format";
 import { Titulo, Campo, Aviso } from "@/components/ui";
 import { EnderecoCampos } from "@/components/EnderecoCampos";
 import { ColarDados } from "@/components/ColarDados";
+import { DocumentoCampo } from "@/components/DocumentoCampo";
 import { Documentos, type Anexo } from "@/components/Documentos";
 import { salvarPessoa, adicionarRepresentante, removerRepresentante } from "../acoes";
 import { BotaoConfirmar } from "@/components/BotaoConfirmar";
@@ -41,7 +42,7 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
             <Campo label="Tipo"><select className="input" name="tipo" defaultValue={p?.tipo ?? "PF"}><option>PF</option><option>PJ</option></select></Campo>
             <Campo label="Nome completo / razão social" className="md:col-span-3"><input className="input" name="nome" required defaultValue={p?.nome ?? ""} /></Campo>
             <Campo label="Nome para saudação" className="md:col-span-2"><input className="input" name="nome_curto" defaultValue={p?.nome_curto ?? ""} /></Campo>
-            <Campo label="CPF/CNPJ" className="md:col-span-2"><input className="input" name="documento" defaultValue={p?.documento ?? ""} /></Campo>
+            <Campo label="CPF/CNPJ" className="md:col-span-2"><DocumentoCampo name="documento" inicial={p?.documento} /></Campo>
             <Campo label="RG"><input className="input" name="rg" defaultValue={p?.rg ?? ""} /></Campo>
             <Campo label="Nacionalidade"><input className="input" name="nacionalidade" defaultValue={p?.nacionalidade ?? "brasileira"} /></Campo>
             <Campo label="Profissão"><input className="input" name="profissao" defaultValue={p?.profissao ?? ""} /></Campo>

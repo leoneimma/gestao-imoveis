@@ -1,4 +1,4 @@
-import { moeda } from "./format.ts";
+import { cpfCnpj, moeda } from "./format.ts";
 import { moedaExtenso, inteiroExtenso, dataExtenso, nomeMes } from "./extenso.ts";
 
 export type PessoaDoc = {
@@ -53,12 +53,6 @@ export const NOME_INDICE: Record<string, string> = {
   IGPM: "IGP-M/FGV", IPCA: "IPCA/IBGE", INPC: "INPC/IBGE", IVAR: "IVAr/FGV", IPCFIPE: "IPC-Fipe", IPCBR: "IPC-Br/FGV",
 };
 
-const fmtDoc = (d?: string | null) => {
-  if (!d) return "";
-  if (d.length === 11) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
-  if (d.length === 14) return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
-  return d;
-};
 const fmtCep = (c?: string | null) => (c && c.length === 8 ? `${c.slice(0, 5)}-${c.slice(5)}` : c ?? "");
 export const fmtFone = (w?: string | null) => {
   const n = (w ?? "").replace(/\D/g, "").replace(/^55/, "");
@@ -76,9 +70,9 @@ export function qualificacao(p: PessoaDoc): string {
     const porQuem = rep?.pessoa?.nome
       ? `neste ato representada por ${rep.cargo ? `seu(sua) ${rep.cargo}, ` : ""}${qualificacao({ ...rep.pessoa, representante: null })}`
       : "";
-    return [nome, `inscrita no CNPJ sob o nº ${fmtDoc(p.documento)}`, endereco && `com sede na ${endereco}`, p.email && `e-mail ${p.email}`, porQuem].filter(Boolean).join(", ");
+    return [nome, `inscrita no CNPJ sob o nº ${cpfCnpj(p.documento)}`, endereco && `com sede na ${endereco}`, p.email && `e-mail ${p.email}`, porQuem].filter(Boolean).join(", ");
   }
-  return [nome, p.nacionalidade ?? "brasileiro(a)", p.estado_civil, p.profissao, p.documento && `CPF ${fmtDoc(p.documento)}`, p.rg && `RG ${p.rg}`,
+  return [nome, p.nacionalidade ?? "brasileiro(a)", p.estado_civil, p.profissao, p.documento && `CPF ${cpfCnpj(p.documento)}`, p.rg && `RG ${p.rg}`,
     endereco && `residente e domiciliado(a) na ${endereco}`, p.email && `e-mail ${p.email}`].filter(Boolean).join(", ");
 }
 

@@ -261,6 +261,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - O patrimônio depende da permissão "Vê o patrimônio", e só o administrador o altera.
 
 ### Padrão das telas
+- CPF aparece como 000.000.000-00 e CNPJ como 00.000.000/0000-00, na tela e enquanto se digita (`cpfCnpj` e `DocumentoCampo`). O banco guarda só os algarismos.
 - Vírgula decimal ao digitar e ao mostrar: "1.500" é mil e quinhentos. Rótulos com a unidade, como (m²) e (R$).
 - Tabelas com cabeçalho azul-claro, linhas alternadas em branco e cinza e totais em verde-claro.
 - Exclusão sempre com confirmação na própria tela, em dois toques. Não usar a janela de confirmação do navegador, que falha em alguns celulares.

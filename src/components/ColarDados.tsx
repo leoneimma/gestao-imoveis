@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { cpfCnpj } from "@/lib/format";
 import { identificarPessoa } from "@/lib/colar-pessoa";
 import { identificarEdificacao } from "@/lib/colar-edificacao";
 import { EVENTO_ENDERECO } from "./EnderecoCampos";
@@ -40,6 +41,7 @@ export function ColarDados({ modo = "pessoa" }: { modo?: keyof typeof MODOS }) {
     const form = raiz.current?.closest("form");
     if (!form || !texto.trim()) return;
     const { dados, sobra } = cfg.ler(texto);
+    if (dados.documento) dados.documento = cpfCnpj(dados.documento);
     for (const [k, v] of Object.entries(dados)) {
       if (ENDERECO.includes(k) || !v) continue;
       const el = form.elements.namedItem(k);

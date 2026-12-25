@@ -67,3 +67,16 @@ export const nomesLocatarios = (partes: ParteNome[] | null | undefined) =>
       .sort((a, b) => Number(b.principal ?? false) - Number(a.principal ?? false))
       .map((p) => p.pessoa!.nome),
   );
+
+/**
+ * CPF como 000.000.000-00 e CNPJ como 00.000.000/0000-00. Aceita com ou sem pontuação e
+ * também o número incompleto, para a máscara enquanto se digita. Até 11 algarismos é CPF.
+ */
+export const cpfCnpj = (v: string | null | undefined) => {
+  const n = (v ?? "").replace(/\D/g, "").slice(0, 14);
+  const partes = n.length <= 11
+    ? [n.slice(0, 3), n.slice(3, 6), n.slice(6, 9), n.slice(9)]
+    : [n.slice(0, 2), n.slice(2, 5), n.slice(5, 8), n.slice(8, 12), n.slice(12)];
+  const antes = n.length <= 11 ? ["", ".", ".", "-"] : ["", ".", ".", "/", "-"];
+  return partes.map((p, i) => (p ? antes[i] + p : "")).join("");
+};
