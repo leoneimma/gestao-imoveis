@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3f5fb;
+  --foreground: #1e293b;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none;
+  }
+  .btn {
+    @apply inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50;
+  }
+  .btn-sec {
+    @apply inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3.5 py-2 text-sm font-medium text-indigo-700 shadow-sm transition hover:bg-indigo-50;
+  }
+  .card {
+    @apply rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm;
+  }
+  .card h2 {
+    @apply text-base font-semibold text-slate-800;
+  }
+  /* Tabelas: cabeçalho azul-claro, linhas alternadas bem visíveis e linha de total em verde. */
+  .tbl {
+    @apply w-full overflow-hidden rounded-lg text-sm;
+  }
+  .tbl thead tr {
+    @apply bg-sky-200;
+  }
+  .tbl th {
+    @apply border-b border-sky-300 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-sky-950;
+  }
+  .tbl td {
+    @apply border-b border-slate-300/60 px-3 py-2 align-top;
+  }
+  .tbl tbody tr:nth-child(odd) {
+    @apply bg-white;
+  }
+  .tbl tbody tr:nth-child(even) {
+    @apply bg-slate-200;
+  }
+  .tbl tbody tr:hover {
+    @apply bg-sky-100;
+  }
+  .tbl tfoot td,
+  .tbl tbody tr.total td {
+    @apply border-t-2 border-emerald-400 bg-emerald-100 px-3 py-2.5 font-semibold text-emerald-950;
+  }
+  .num {
+    @apply text-right tabular-nums;
+  }
+  .badge {
+    @apply inline-block rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .link {
+    @apply font-medium text-indigo-700 hover:text-indigo-900 hover:underline;
+  }
+  details > summary {
+    @apply cursor-pointer select-none;
+  }
+}

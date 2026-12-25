@@ -1,0 +1,67 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { exigirLancar } from "@/lib/auth";
+import { txt, int, digitos } from "@/lib/form";
+
+export async function salvarPessoa(f: FormData) {
+  const { supabase } = await exigirLancar();
+  const id = txt(f, "id");
+  const whats = digitos(txt(f, "whatsapp"));
+  const registro = {
+    tipo: (txt(f, "tipo") ?? "PF") as "PF" | "PJ",
+    nome: txt(f, "nome")!,
+    nome_curto: txt(f, "nome_curto"),
+    documento: digitos(txt(f, "documento")),
+    rg: txt(f, "rg"),
+    nacionalidade: txt(f, "nacionalidade"),
+    profissao: txt(f, "profissao"),
+    estado_civil: txt(f, "estado_civil"),
+    email: txt(f, "email")?.toLowerCase() ?? null,
+    whatsapp: whats ? (whats.startsWith("55") ? `+${whats}` : `+55${whats}`) : null,
+    telefone: txt(f, "telefone"),
+    cep: digitos(txt(f, "cep")),
+    logradouro: txt(f, "logradouro"),
+    numero: txt(f, "numero"),
+    complemento: txt(f, "complemento"),
+    bairro: txt(f, "bairro"),
+    municipio_nome: txt(f, "municipio_nome"),
+    uf: txt(f, "uf")?.toUpperCase() ?? null,
+    municipio_ibge: int(f, "municipio_ibge"),
+    observacao: txt(f, "observacao"),
+    atualizado_em: new Date().toISOString(),
+  };
+  if (registro.municipio_ibge && registro.municipio_nome && registro.uf) {
+    await supabase.from("municipio").upsert(
+      { codigo_ibge: registro.municipio_ibge, nome: registro.municipio_nome, uf: registro.uf },
+      { onConflict: "codigo_ibge", ignoreDuplicates: true },
+    );
+  }
+  const { data, error } = id
+    ? await supabase.from("pessoa").update(registro).eq("id", id).select("id").single()
+    : await supabase.from("pessoa").insert(registro).select("id").single();
+  if (error) throw new Error(error.message);
+  revalidatePath("/pessoas");
+  redirect(`/pessoas/${data.id}?ok=1`);
+}
+
+/** Liga uma pessoa física como representante de uma pessoa jurídica. */
+export async function adicionarRepresentante(f: FormData) {
+  const { supabase } = await exigirLancar();
+  const empresa_id = txt(f, "empresa_id")!;
+  const principal = f.get("principal") === "on";
+  if (principal) await supabase.from("pessoa_representante").update({ principal: false }).eq("empresa_id", empresa_id);
+  const { error } = await supabase.from("pessoa_representante").upsert(
+    { empresa_id, representante_id: txt(f, "representante_id")!, cargo: txt(f, "cargo"), principal },
+    { onConflict: "empresa_id,representante_id" },
+  );
+  if (error) redirect(`/pessoas/${empresa_id}?erro=${encodeURIComponent(error.message)}`);
+  revalidatePath(`/pessoas/${empresa_id}`);
+}
+
+export async function removerRepresentante(f: FormData) {
+  const { supabase } = await exigirLancar();
+  const empresa_id = txt(f, "empresa_id")!;
+  await supabase.from("pessoa_representante").delete().eq("id", txt(f, "id")!);
+  revalidatePath(`/pessoas/${empresa_id}`);
+}
