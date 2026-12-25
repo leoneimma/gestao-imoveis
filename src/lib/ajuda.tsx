@@ -22,10 +22,8 @@ export const SECOES: SecaoAjuda[] = [
         <p>O menu à esquerda está dividido em áreas, cada uma com uma cor:</p>
         <Lista>
           <li><B>Dia a dia</B> (azul): Painel, Lançamentos e Cobranças. É onde se trabalha todo mês.</li>
-          <li><B>Contratos</B> (verde): contratos, reajustes e geração de documentos.</li>
-          <li><B>Financeiro</B> (laranja): despesas de cada imóvel, temporada e relatórios.</li>
-          <li><B>Patrimônio</B> (rosa): todos os imóveis, com matrículas, titulares, certidões e PDFs. Só para quem tem permissão.</li>
-          <li><B>Cadastros</B> (azul claro): imóveis e salas/apts, pessoas e índices.</li>
+          <li><B>Cadastros</B> (azul claro): patrimônio, imóveis e salas/apts, pessoas e índices. O patrimônio, com matrículas, titulares, certidões e PDFs, só aparece para quem tem permissão.</li>
+          <li><B>Financeiro</B> (laranja): contratos, reajustes, documentos, despesas, IPTU e rateio, temporada e relatórios.</li>
           <li><B>Sistema</B> (cinza): esta ajuda e a Administração.</li>
         </Lista>
         <p>Logo abaixo do nome do sistema fica a escolha do <B>imóvel</B>. Escolhido um, o painel, os lançamentos, os contratos e o IPTU passam a mostrar só ele, e a escolha fica guardada neste aparelho até você trocar ou voltar para “Todos os imóveis”. No celular, o nome do imóvel escolhido aparece na barra de cima.</p>
@@ -118,6 +116,84 @@ export const SECOES: SecaoAjuda[] = [
           <li><B>Enviar para:</B> escolha entre o locatário principal (ou o contato de cobrança, se houver) e <B>todos os locatários</B> do contrato. Com “todos”, aparece um conjunto de botões para cada pessoa, com a mensagem no nome dela.</li>
         </Lista>
         <p>O texto das mensagens pode ser alterado em Administração › Modelos de mensagem.</p>
+      </>
+    ),
+  },
+  {
+    id: "patrimonio",
+    titulo: "Patrimônio",
+    resumo: "Todos os imóveis, com matrículas, titulares, certidões e PDFs.",
+    corpo: (
+      <>
+        <p>Mostra todos os imóveis, alugados ou não. O cadastro é o mesmo da tela <B>Imóveis e salas/apts</B>: o codinome, o apelido e o endereço mudam nas duas. Na ficha, em <B>Editar dados do imóvel</B>, o campo <B>Quem vê este imóvel</B> define se ele aparece para toda a equipe ou só para quem vê o patrimônio. Imóvel com salas/apts aparece sempre para toda a equipe. A área só aparece para quem tem a permissão <B>Vê o patrimônio</B>, em Administração, e só o administrador altera.</p>
+        <p><B>Enviar os PDFs:</B></p>
+        <Passos>
+          <li>Em Patrimônio, clique em <B>Enviar PDFs</B> e arraste todos os arquivos de uma vez.</li>
+          <li>O sistema liga cada um ao registro pelo número no nome do arquivo (por exemplo, “Mat 12.345”). Se não reconhecer, escolha o registro na lista.</li>
+          <li>Clique em <B>Enviar</B> e mantenha a página aberta até terminar. O texto das páginas entra na pesquisa.</li>
+        </Passos>
+        <p><B>Conferir os atos:</B> abra o registro e clique num ato (R-1, AV-2…). O PDF abre ao lado, na página do ato. Corrija o que for preciso e use <B>Salvar e marcar como conferido</B>; o sistema passa ao próximo. Se alterar um ato já conferido sem marcar de novo, ele volta a ficar “a conferir”.</p>
+        <Lista>
+          <li><B>Ônus:</B> marque nos atos que gravam o imóvel (hipoteca, penhora, usufruto) e informe o ato que o cancelou. Sem cancelamento, ele aparece como ônus em aberto.</li>
+          <li><B>Titulares:</B> escreva a fração como 1/3 ou 33,5. As frações precisam somar 100%. Quando o registro não traz a divisão, marque “divisão presumida”. Todo titular fica ligado à tela <B>Pessoas</B>: ao escrever o nome de um novo, o sistema usa a pessoa com o mesmo CPF ou o mesmo nome completo e, se não houver, cadastra.</li>
+          <li><B>Titular que faleceu:</B> o administrador clica no nome do titular e, no fim do cadastro da pessoa, em <B>Registrar óbito</B>. A lista do patrimônio mostra “óbito em” com a data, ao lado do nome, e a ficha do imóvel traz um aviso. Depois que o inventário constar da matrícula, informe em <B>Até</B> a data de fim desse titular e acrescente os novos.</li>
+          <li><B>Certidões:</B> guarde a data de emissão e as folhas recebidas, para saber quais precisam ser renovadas ou completadas.</li>
+        </Lista>
+        <Dica>A transcrição ajuda na consulta, mas quem prova é a certidão atualizada do cartório.</Dica>
+      </>
+    ),
+  },
+  {
+    id: "imoveis",
+    titulo: "Imóveis e salas/apts",
+    resumo: "Imóveis (prédios, casas, apartamentos), suas salas/apts, áreas, IPTU e proprietários.",
+    corpo: (
+      <>
+        <p>O sistema se organiza assim: <B>imóvel › salas/apts › contratos › lançamentos › recebimentos</B>. O <B>imóvel</B> é o prédio, a casa ou o apartamento, com codinome e endereço. Cada <B>sala/apt</B> pertence a um imóvel e usa o endereço dele. Um contrato abrange uma ou mais salas/apts, sempre do mesmo imóvel.</p>
+        <p><B>Codinome:</B> é o nome curto do imóvel, com duas letras e quatro números. As letras são as iniciais das duas primeiras palavras da rua (sem contar “Rua”, “Avenida”, “de” ou “da”) e os números são o número do prédio. Exemplo: Rua das Flores Amarelas, 95, vira <B>FA0095</B>. Rua de uma palavra só usa as duas primeiras letras, e imóvel sem número usa 0000. Deixe o campo vazio e o sistema monta o codinome com o endereço. Dois imóveis nunca podem ter o mesmo codinome.</p>
+        <p>Se mudar a rua ou o número de um imóvel já cadastrado, abra <B>Editar imóvel</B>, apague o codinome e salve: o sistema monta o novo. Se o codinome já existir em outro prédio, digite um diferente, no mesmo formato. Várias salas ou apartamentos do mesmo prédio ficam dentro do mesmo imóvel, cada um com o seu número.</p>
+        <p><B>Apelido:</B> é o nome pelo qual a família conhece o imóvel, como “Edifício Primavera”. É opcional e aparece ao lado do codinome nesta tela, no patrimônio e na escolha do imóvel no menu.</p>
+        <p>Para cadastrar outro prédio, use <B>Novo imóvel</B> no fim da tela (o CEP preenche o endereço) e depois <B>Nova sala/apt</B> dentro dele. O número da sala/apt só precisa ser único dentro do imóvel.</p>
+        <p>No formulário do imóvel há a área <B>Colar dados</B>: cole o trecho de uma escritura, matrícula, anúncio ou e-mail com o nome e o endereço do prédio e clique em <B>Identificar e preencher</B>. O sistema reconhece o nome (por exemplo, “Edifício Primavera”), que vai para o apelido, o tipo (comercial, residencial ou misto) e o endereço, e completa o CEP pela rua quando ele não vier no texto. Confira os campos antes de salvar.</p>
+        <p>Cada imóvel tem um ou mais <B>proprietários</B>, escolhidos entre as pessoas já cadastradas, cada um com seu percentual (por exemplo, 60% e 40%). Ao criar um imóvel, informe os proprietários no próprio formulário; os percentuais precisam somar 100%. Depois, use <B>Adicionar ou alterar proprietário</B> para incluir alguém ou mudar um percentual, e o <B>×</B> ao lado do nome para remover. Se a soma não fechar 100%, a tela avisa quanto falta.</p>
+        <p>Cada imóvel também tem suas inscrições de IPTU.</p>
+        <p><B>Alugado ou não alugado:</B> o sistema decide sozinho, pelos contratos. O imóvel aparece como <B>Alugado</B> enquanto tiver um contrato em vigor: ativo ou em desocupação, já iniciado e não vencido (ou com prorrogação automática). Sem contrato em vigor, aparece como <B>Não alugado</B>. O mesmo vale para cada sala/apt.</p>
+        <Lista>
+          <li><B>Para alugar:</B> clique em <B>Criar contrato de aluguel</B>, dentro do imóvel, e grave o contrato com status <B>Ativo</B>. Se o imóvel não for dividido em salas/apts, marque-o em <B>Imóvel inteiro</B>.</li>
+          <li><B>Para deixar de constar como alugado:</B> abra o contrato, em <B>Dados e regras do contrato</B>, e mude o status para <B>Encerrado</B>.</li>
+        </Lista>
+        <p>Quem tem a permissão <B>Vê o patrimônio</B> abre, em cada imóvel, a <B>Ficha</B>, com matrícula, áreas e titulares.</p>
+        <p>Os percentuais dos <B>proprietários</B> desta tela valem para os aluguéis e rateios. A propriedade registrada em cartório fica em <B>Titulares</B>, na ficha do imóvel, e pode ser diferente.</p>
+        <p>Cada imóvel aparece num bloco com cor própria, alternando entre eles. Clique no nome para recolher ou abrir a lista de salas/apts; com vários imóveis, use <B>Recolher todas</B> ou <B>Expandir todas</B> no alto da tela.</p>
+        <p>Cada sala/apt tem andar, áreas, situação (alugada, vaga, uso da proprietária, temporada, reforma), condomínio e IPTU padrão.</p>
+        <p>A divisão do IPTU entre as salas/apts fica na tela <B>IPTU e rateio</B>.</p>
+      </>
+    ),
+  },
+  {
+    id: "pessoas",
+    titulo: "Pessoas",
+    resumo: "Locatários, proprietários, fiadores e imobiliárias.",
+    corpo: (
+      <>
+        <p><B>Colar dados:</B> no alto do cadastro, cole a qualificação copiada de um contrato (ou uma ficha com “Nome:”, “CPF:”…, ou uma assinatura de e-mail) e clique em <B>Identificar e preencher</B>. O sistema reconhece nome, CPF/CNPJ, RG, nacionalidade, estado civil, profissão, filiação, e-mail, celular, telefone e o endereço completo, e coloca cada um no seu campo. Confira e clique em Salvar.</p>
+        <p>Cadastre CPF ou CNPJ (digite só os números; o sistema coloca os pontos, como em 000.000.000-00), contatos (WhatsApp e e-mail são usados nas cobranças) e endereço. Ao digitar o <B>CEP</B>, a rua, o bairro e a cidade são preenchidos. Sem o CEP, preencha rua, município e UF e use <B>Buscar CEP pelo endereço</B>: se a rua tiver mais de um CEP (por faixa de número), escolha na lista.</p>
+        <p><B>Proprietários:</B> todos os titulares do patrimônio também aparecem aqui, mesmo sem contrato de aluguel. Quem é só vendedor ou credor antigo numa matrícula continua apenas no patrimônio.</p>
+        <p><B>Filiação:</B> escreva os nomes como estão no documento da pessoa, em geral a mãe no primeiro campo e o pai no segundo. Se só houver um nome, deixe o outro campo vazio. Vale só para pessoa física.</p>
+        <p><B>Data de óbito:</B> aparece no fim do cadastro só de quem tem a data registrada. Todos veem, e só o administrador altera. Quando uma pessoa falecer, o administrador clica em <B>Registrar óbito</B>, no fim do cadastro, informa a data e salva. A tecla Tab pula este campo, para ninguém preenchê-lo sem querer. O cadastro continua, porque o imóvel pode ficar em nome dela até o inventário, e a lista mostra a data ao lado do nome.</p>
+        <p><B>Documentos:</B> na ficha da pessoa, o quadro Documentos guarda cópias de identidade, CPF, comprovantes, contrato social, procuração etc. Escolha a categoria, escreva uma descrição se quiser e envie o PDF ou a foto (no celular, dá para fotografar na hora).</p>
+        <p><B>Empresas e representantes:</B> na ficha de uma pessoa jurídica aparece o quadro <B>Representantes</B>. Escolha a pessoa física, informe o cargo (sócio-administrador, diretor, procurador…) e marque o <B>principal</B>. Nos contratos, a empresa é qualificada “neste ato representada por” esse representante. Na ficha da pessoa física aparece o quadro <B>Representa</B>, com as empresas ligadas a ela.</p>
+      </>
+    ),
+  },
+  {
+    id: "indices",
+    titulo: "Índices",
+    resumo: "IGP-M, IPCA, INPC, IPC-Fipe, IVAR.",
+    corpo: (
+      <>
+        <p>Os índices são buscados no Banco Central todos os dias. O botão <B>Atualizar do Banco Central</B> força a busca na hora.</p>
+        <p>O <B>IVAR</B> (FGV) não tem fonte pública automática: digite o valor mensal ou cole a série em <B>Colar série</B>.</p>
       </>
     ),
   },
@@ -232,84 +308,6 @@ export const SECOES: SecaoAjuda[] = [
         <li><B>Em atraso por contrato:</B> quanto cada contrato deve e desde quando.</li>
         <li><B>Imóvel:</B> com “Todos os imóveis” no menu lateral, os rendimentos somam todos os prédios (é o que vale para o carnê-leão) e há o total de aluguel recebido de cada prédio. Com um imóvel escolhido, tudo mostra só ele.</li>
       </Lista>
-    ),
-  },
-  {
-    id: "patrimonio",
-    titulo: "Patrimônio",
-    resumo: "Todos os imóveis, com matrículas, titulares, certidões e PDFs.",
-    corpo: (
-      <>
-        <p>Mostra todos os imóveis, alugados ou não. O cadastro é o mesmo da tela <B>Imóveis e salas/apts</B>: o codinome, o apelido e o endereço mudam nas duas. Na ficha, em <B>Editar dados do imóvel</B>, o campo <B>Quem vê este imóvel</B> define se ele aparece para toda a equipe ou só para quem vê o patrimônio. Imóvel com salas/apts aparece sempre para toda a equipe. A área só aparece para quem tem a permissão <B>Vê o patrimônio</B>, em Administração, e só o administrador altera.</p>
-        <p><B>Enviar os PDFs:</B></p>
-        <Passos>
-          <li>Em Patrimônio, clique em <B>Enviar PDFs</B> e arraste todos os arquivos de uma vez.</li>
-          <li>O sistema liga cada um ao registro pelo número no nome do arquivo (por exemplo, “Mat 12.345”). Se não reconhecer, escolha o registro na lista.</li>
-          <li>Clique em <B>Enviar</B> e mantenha a página aberta até terminar. O texto das páginas entra na pesquisa.</li>
-        </Passos>
-        <p><B>Conferir os atos:</B> abra o registro e clique num ato (R-1, AV-2…). O PDF abre ao lado, na página do ato. Corrija o que for preciso e use <B>Salvar e marcar como conferido</B>; o sistema passa ao próximo. Se alterar um ato já conferido sem marcar de novo, ele volta a ficar “a conferir”.</p>
-        <Lista>
-          <li><B>Ônus:</B> marque nos atos que gravam o imóvel (hipoteca, penhora, usufruto) e informe o ato que o cancelou. Sem cancelamento, ele aparece como ônus em aberto.</li>
-          <li><B>Titulares:</B> escreva a fração como 1/3 ou 33,5. As frações precisam somar 100%. Quando o registro não traz a divisão, marque “divisão presumida”. Todo titular fica ligado à tela <B>Pessoas</B>: ao escrever o nome de um novo, o sistema usa a pessoa com o mesmo CPF ou o mesmo nome completo e, se não houver, cadastra.</li>
-          <li><B>Titular que faleceu:</B> o administrador clica no nome do titular e, no fim do cadastro da pessoa, em <B>Registrar óbito</B>. A lista do patrimônio mostra “óbito em” com a data, ao lado do nome, e a ficha do imóvel traz um aviso. Depois que o inventário constar da matrícula, informe em <B>Até</B> a data de fim desse titular e acrescente os novos.</li>
-          <li><B>Certidões:</B> guarde a data de emissão e as folhas recebidas, para saber quais precisam ser renovadas ou completadas.</li>
-        </Lista>
-        <Dica>A transcrição ajuda na consulta, mas quem prova é a certidão atualizada do cartório.</Dica>
-      </>
-    ),
-  },
-  {
-    id: "imoveis",
-    titulo: "Imóveis e salas/apts",
-    resumo: "Imóveis (prédios, casas, apartamentos), suas salas/apts, áreas, IPTU e proprietários.",
-    corpo: (
-      <>
-        <p>O sistema se organiza assim: <B>imóvel › salas/apts › contratos › lançamentos › recebimentos</B>. O <B>imóvel</B> é o prédio, a casa ou o apartamento, com codinome e endereço. Cada <B>sala/apt</B> pertence a um imóvel e usa o endereço dele. Um contrato abrange uma ou mais salas/apts, sempre do mesmo imóvel.</p>
-        <p><B>Codinome:</B> é o nome curto do imóvel, com duas letras e quatro números. As letras são as iniciais das duas primeiras palavras da rua (sem contar “Rua”, “Avenida”, “de” ou “da”) e os números são o número do prédio. Exemplo: Rua das Flores Amarelas, 95, vira <B>FA0095</B>. Rua de uma palavra só usa as duas primeiras letras, e imóvel sem número usa 0000. Deixe o campo vazio e o sistema monta o codinome com o endereço. Dois imóveis nunca podem ter o mesmo codinome.</p>
-        <p>Se mudar a rua ou o número de um imóvel já cadastrado, abra <B>Editar imóvel</B>, apague o codinome e salve: o sistema monta o novo. Se o codinome já existir em outro prédio, digite um diferente, no mesmo formato. Várias salas ou apartamentos do mesmo prédio ficam dentro do mesmo imóvel, cada um com o seu número.</p>
-        <p><B>Apelido:</B> é o nome pelo qual a família conhece o imóvel, como “Edifício Primavera”. É opcional e aparece ao lado do codinome nesta tela, no patrimônio e na escolha do imóvel no menu.</p>
-        <p>Para cadastrar outro prédio, use <B>Novo imóvel</B> no fim da tela (o CEP preenche o endereço) e depois <B>Nova sala/apt</B> dentro dele. O número da sala/apt só precisa ser único dentro do imóvel.</p>
-        <p>No formulário do imóvel há a área <B>Colar dados</B>: cole o trecho de uma escritura, matrícula, anúncio ou e-mail com o nome e o endereço do prédio e clique em <B>Identificar e preencher</B>. O sistema reconhece o nome (por exemplo, “Edifício Primavera”), que vai para o apelido, o tipo (comercial, residencial ou misto) e o endereço, e completa o CEP pela rua quando ele não vier no texto. Confira os campos antes de salvar.</p>
-        <p>Cada imóvel tem um ou mais <B>proprietários</B>, escolhidos entre as pessoas já cadastradas, cada um com seu percentual (por exemplo, 60% e 40%). Ao criar um imóvel, informe os proprietários no próprio formulário; os percentuais precisam somar 100%. Depois, use <B>Adicionar ou alterar proprietário</B> para incluir alguém ou mudar um percentual, e o <B>×</B> ao lado do nome para remover. Se a soma não fechar 100%, a tela avisa quanto falta.</p>
-        <p>Cada imóvel também tem suas inscrições de IPTU.</p>
-        <p><B>Alugado ou não alugado:</B> o sistema decide sozinho, pelos contratos. O imóvel aparece como <B>Alugado</B> enquanto tiver um contrato em vigor: ativo ou em desocupação, já iniciado e não vencido (ou com prorrogação automática). Sem contrato em vigor, aparece como <B>Não alugado</B>. O mesmo vale para cada sala/apt.</p>
-        <Lista>
-          <li><B>Para alugar:</B> clique em <B>Criar contrato de aluguel</B>, dentro do imóvel, e grave o contrato com status <B>Ativo</B>. Se o imóvel não for dividido em salas/apts, marque-o em <B>Imóvel inteiro</B>.</li>
-          <li><B>Para deixar de constar como alugado:</B> abra o contrato, em <B>Dados e regras do contrato</B>, e mude o status para <B>Encerrado</B>.</li>
-        </Lista>
-        <p>Quem tem a permissão <B>Vê o patrimônio</B> abre, em cada imóvel, a <B>Ficha</B>, com matrícula, áreas e titulares.</p>
-        <p>Os percentuais dos <B>proprietários</B> desta tela valem para os aluguéis e rateios. A propriedade registrada em cartório fica em <B>Titulares</B>, na ficha do imóvel, e pode ser diferente.</p>
-        <p>Cada imóvel aparece num bloco com cor própria, alternando entre eles. Clique no nome para recolher ou abrir a lista de salas/apts; com vários imóveis, use <B>Recolher todas</B> ou <B>Expandir todas</B> no alto da tela.</p>
-        <p>Cada sala/apt tem andar, áreas, situação (alugada, vaga, uso da proprietária, temporada, reforma), condomínio e IPTU padrão.</p>
-        <p>A divisão do IPTU entre as salas/apts fica na tela <B>IPTU e rateio</B>.</p>
-      </>
-    ),
-  },
-  {
-    id: "pessoas",
-    titulo: "Pessoas",
-    resumo: "Locatários, proprietários, fiadores e imobiliárias.",
-    corpo: (
-      <>
-        <p><B>Colar dados:</B> no alto do cadastro, cole a qualificação copiada de um contrato (ou uma ficha com “Nome:”, “CPF:”…, ou uma assinatura de e-mail) e clique em <B>Identificar e preencher</B>. O sistema reconhece nome, CPF/CNPJ, RG, nacionalidade, estado civil, profissão, filiação, e-mail, celular, telefone e o endereço completo, e coloca cada um no seu campo. Confira e clique em Salvar.</p>
-        <p>Cadastre CPF ou CNPJ (digite só os números; o sistema coloca os pontos, como em 000.000.000-00), contatos (WhatsApp e e-mail são usados nas cobranças) e endereço. Ao digitar o <B>CEP</B>, a rua, o bairro e a cidade são preenchidos. Sem o CEP, preencha rua, município e UF e use <B>Buscar CEP pelo endereço</B>: se a rua tiver mais de um CEP (por faixa de número), escolha na lista.</p>
-        <p><B>Proprietários:</B> todos os titulares do patrimônio também aparecem aqui, mesmo sem contrato de aluguel. Quem é só vendedor ou credor antigo numa matrícula continua apenas no patrimônio.</p>
-        <p><B>Filiação:</B> escreva os nomes como estão no documento da pessoa, em geral a mãe no primeiro campo e o pai no segundo. Se só houver um nome, deixe o outro campo vazio. Vale só para pessoa física.</p>
-        <p><B>Data de óbito:</B> aparece no fim do cadastro só de quem tem a data registrada. Todos veem, e só o administrador altera. Quando uma pessoa falecer, o administrador clica em <B>Registrar óbito</B>, no fim do cadastro, informa a data e salva. A tecla Tab pula este campo, para ninguém preenchê-lo sem querer. O cadastro continua, porque o imóvel pode ficar em nome dela até o inventário, e a lista mostra a data ao lado do nome.</p>
-        <p><B>Documentos:</B> na ficha da pessoa, o quadro Documentos guarda cópias de identidade, CPF, comprovantes, contrato social, procuração etc. Escolha a categoria, escreva uma descrição se quiser e envie o PDF ou a foto (no celular, dá para fotografar na hora).</p>
-        <p><B>Empresas e representantes:</B> na ficha de uma pessoa jurídica aparece o quadro <B>Representantes</B>. Escolha a pessoa física, informe o cargo (sócio-administrador, diretor, procurador…) e marque o <B>principal</B>. Nos contratos, a empresa é qualificada “neste ato representada por” esse representante. Na ficha da pessoa física aparece o quadro <B>Representa</B>, com as empresas ligadas a ela.</p>
-      </>
-    ),
-  },
-  {
-    id: "indices",
-    titulo: "Índices",
-    resumo: "IGP-M, IPCA, INPC, IPC-Fipe, IVAR.",
-    corpo: (
-      <>
-        <p>Os índices são buscados no Banco Central todos os dias. O botão <B>Atualizar do Banco Central</B> força a busca na hora.</p>
-        <p>O <B>IVAR</B> (FGV) não tem fonte pública automática: digite o valor mensal ou cole a série em <B>Colar série</B>.</p>
-      </>
     ),
   },
   {
