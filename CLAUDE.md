@@ -89,7 +89,7 @@ npm run build
 
 ## Como fazer uma mudança
 
-1. Trabalhar numa branch e abrir um pull request para a `main`. O dono do projeto faz o merge, que publica o sistema.
+1. Trabalhar numa branch e abrir um pull request para a `main`. O merge publica o sistema: o dono do projeto faz o merge no GitHub ou autoriza a publicação na conversa com o Claude. Sem autorização, nada é publicado.
 2. Atualizar na mesma mudança a ajuda, o mapa das tabelas e este arquivo, quando forem afetados.
 3. Rodar `npm test`, `npm run lint` e `npm run build` antes de entregar.
 4. Se mudar o banco:
