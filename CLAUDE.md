@@ -101,7 +101,7 @@ npm run build
 
 ## Mapa de dados
 
-Situação em produção, conferida em 25/12/2026: 48 tabelas, migrações 0001 a 0009 e 0011 a 0021 aplicadas. A 0010 não existe: foi substituída pela 0020, com o cálculo corrigido, antes de ser aplicada.
+Situação em produção, conferida em 25/12/2026: 48 tabelas, migrações 0001 a 0009 e 0011 a 0022 aplicadas. A 0010 não existe: foi substituída pela 0020, com o cálculo corrigido, antes de ser aplicada.
 
 Toda semana é feita uma cópia do banco, com teste de restauração, guardada fora do repositório. A cópia não inclui os arquivos enviados (contratos, documentos e PDFs das matrículas).
 
@@ -125,7 +125,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 
 | Tabela | Guarda | Liga-se a |
 |---|---|---|
-| `pessoa` | Pessoa física ou jurídica: documento, contatos, endereço e `data_obito` (só pessoa física) | `municipio` |
+| `pessoa` | Pessoa física ou jurídica: documento, contatos, endereço e, só para pessoa física, `filiacao_1`, `filiacao_2` e `data_obito` | `municipio` |
 | `pessoa_representante` | Quem representa cada empresa, cargo e o principal | `pessoa` (empresa e representante) |
 | `proprietario` | Quais pessoas são donas de imóveis, conta padrão e nome que assina a cobrança (`remetente_nome`) | `pessoa`, `conta_bancaria` |
 | `conta_bancaria` | Banco, agência, conta e chave PIX de cada titular | `pessoa` |

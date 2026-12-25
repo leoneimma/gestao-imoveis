@@ -22,6 +22,8 @@ export async function salvarPessoa(f: FormData) {
     profissao: txt(f, "profissao"),
     estado_civil: txt(f, "estado_civil"),
     data_obito,
+    filiacao_1: tipo === "PF" ? txt(f, "filiacao_1") : null,
+    filiacao_2: tipo === "PF" ? txt(f, "filiacao_2") : null,
     email: txt(f, "email")?.toLowerCase() ?? null,
     whatsapp: whats ? (whats.startsWith("55") ? `+${whats}` : `+55${whats}`) : null,
     telefone: txt(f, "telefone"),

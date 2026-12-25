@@ -6,7 +6,7 @@ import { EVENTO_ENDERECO } from "./EnderecoCampos";
 
 const ROTULO: Record<string, string> = {
   tipo: "Tipo", nome: "Nome", nome_curto: "Saudação", documento: "CPF/CNPJ", rg: "RG", nacionalidade: "Nacionalidade",
-  estado_civil: "Estado civil", profissao: "Profissão", email: "E-mail", whatsapp: "WhatsApp", telefone: "Telefone",
+  estado_civil: "Estado civil", profissao: "Profissão", filiacao_1: "Filiação 1", filiacao_2: "Filiação 2", email: "E-mail", whatsapp: "WhatsApp", telefone: "Telefone",
   observacao: "Observação",
   cep: "CEP", logradouro: "Logradouro", numero: "Número", complemento: "Complemento", bairro: "Bairro", municipio_nome: "Município", uf: "UF",
 };

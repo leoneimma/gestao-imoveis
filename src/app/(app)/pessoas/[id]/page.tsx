@@ -46,6 +46,8 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
             <Campo label="Nacionalidade"><input className="input" name="nacionalidade" defaultValue={p?.nacionalidade ?? "brasileira"} /></Campo>
             <Campo label="Profissão"><input className="input" name="profissao" defaultValue={p?.profissao ?? ""} /></Campo>
             <Campo label="Estado civil"><input className="input" name="estado_civil" defaultValue={p?.estado_civil ?? ""} /></Campo>
+            <Campo label="Filiação 1 (em geral, a mãe)" className="md:col-span-3"><input className="input" name="filiacao_1" defaultValue={p?.filiacao_1 ?? ""} /></Campo>
+            <Campo label="Filiação 2 (em geral, o pai)" className="md:col-span-3"><input className="input" name="filiacao_2" defaultValue={p?.filiacao_2 ?? ""} /></Campo>
             <Campo label="Data de óbito (só pessoa física)" className="md:col-span-2"><input className="input" type="date" name="data_obito" max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>
             <Campo label="E-mail" className="md:col-span-2"><input className="input" type="email" name="email" defaultValue={p?.email ?? ""} /></Campo>
             <Campo label="WhatsApp (DDD + número)" className="md:col-span-2"><input className="input" name="whatsapp" defaultValue={p?.whatsapp ?? ""} /></Campo>

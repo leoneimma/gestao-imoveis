@@ -72,3 +72,11 @@ test("texto separado por traços, com dois telefones", () => {
   assert.equal(d.complemento, "casa 2");
   assert.equal(d.municipio_nome, "Ijuí");
 });
+
+test("filiação na qualificação e em ficha", () => {
+  const f = (t: string) => { const { dados: d } = identificarPessoa(t); return [d.nome, d.filiacao_1, d.filiacao_2, d.profissao]; };
+  assert.deepEqual(f("PEDRO LIMA COSTA, brasileiro, solteiro, dentista, filho de ANA LIMA e de JOSÉ DA COSTA E SILVA, CPF 529.982.247-25"), ["Pedro Lima Costa", "Ana Lima", "José da Costa e Silva", "dentista"]);
+  assert.deepEqual(f("Pedro Lima Costa, filho de Ana Lima e José Costa, dentista"), ["Pedro Lima Costa", "Ana Lima", "José Costa", "dentista"]);
+  assert.deepEqual(f("Nome: Pedro Lima Costa\nFiliação: Ana Costa e Silva"), ["Pedro Lima Costa", "Ana Costa e Silva", undefined, undefined]);
+  assert.deepEqual(f("Nome: Pedro Lima Costa\nPai: José Costa\nMãe: Ana Lima"), ["Pedro Lima Costa", "Ana Lima", "José Costa", undefined]);
+});

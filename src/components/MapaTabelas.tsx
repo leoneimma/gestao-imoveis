@@ -17,7 +17,7 @@ const AREAS: Record<Area, { nome: string; fundo: string; borda: string; texto: s
 
 const T: Tabela[] = [
   // Coluna 0 – pessoas
-  { id: "pessoa", nome: "pessoa", area: "cadastro", col: 0, lin: 1, desc: "Qualquer pessoa ou empresa: locatários, proprietários, fiadores, imobiliária. Guarda CPF/CNPJ, contatos, endereço e data de óbito." },
+  { id: "pessoa", nome: "pessoa", area: "cadastro", col: 0, lin: 1, desc: "Qualquer pessoa ou empresa: locatários, proprietários, fiadores, imobiliária. Guarda CPF/CNPJ, filiação, contatos, endereço e data de óbito." },
   { id: "proprietario", nome: "proprietario", area: "cadastro", col: 0, lin: 3, desc: "Marca quais pessoas são donas de imóveis e a conta padrão de recebimento." },
   { id: "conta_bancaria", nome: "conta_bancaria", area: "cadastro", col: 0, lin: 5, desc: "Contas bancárias e chaves PIX de cada titular." },
   { id: "municipio", nome: "municipio", area: "cadastro", col: 0, lin: 7, desc: "Municípios do IBGE, usados nos endereços." },

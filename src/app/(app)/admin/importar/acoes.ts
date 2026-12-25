@@ -58,16 +58,16 @@ export async function importarPlanilha(_: Resultado | null, f: FormData): Promis
         imovel_proprietario: ["imovel_id", ids], matricula_iptu: ["imovel_id", ids],
         iptu_anual: ["matricula_id", trocados.flatMap((i) => i.matricula_iptu.map((m) => m.id as string))],
       };
-      const { data: vinculos, error: eV } = await supabase.from("pat_titular").select("id, pessoa:pessoa_id(id, nome, documento, data_obito)").not("pessoa_id", "is", null);
+      const { data: vinculos, error: eV } = await supabase.from("pat_titular").select("id, pessoa:pessoa_id(id, nome, documento, data_obito, filiacao_1, filiacao_2)").not("pessoa_id", "is", null);
       if (eV) throw new Error(eV.message);
       // O titular que está na planilha é trocado pela pessoa nova; o que não está continua cadastrado.
-      type Ligada = { id: string; nome: string; documento: string | null; data_obito: string | null };
+      type Ligada = { id: string; nome: string; documento: string | null; data_obito: string | null; filiacao_1: string | null; filiacao_2: string | null };
       const ligados = vinculos.map((v) => {
         const antiga = v.pessoa as unknown as Ligada;
         return { titular: v.id as string, antiga, nova: tabelas.pessoa.find((p) => (antiga.documento && p.documento === antiga.documento) || chave(p.nome) === chave(antiga.nome)) };
       });
       const manter = ligados.filter((l) => !l.nova).map((l) => l.antiga.id);
-      for (const l of ligados) if (l.nova && l.antiga.data_obito) l.nova.data_obito = l.antiga.data_obito;
+      for (const l of ligados) for (const campo of ["data_obito", "filiacao_1", "filiacao_2"] as const) if (l.nova && l.antiga[campo]) l.nova[campo] = l.antiga[campo];
       for (const t of APAGAR) {
         const q = supabase.from(t).delete();
         const { error } = await (alvo[t] ? q.in(...alvo[t]) : t === "pessoa" && manter.length ? q.not("id", "in", `(${manter.join(",")})`) : q.not(CHAVE[t] ?? "id", "is", null));
