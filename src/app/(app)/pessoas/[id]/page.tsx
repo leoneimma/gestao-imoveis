@@ -48,13 +48,14 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
             <Campo label="Estado civil"><input className="input" name="estado_civil" defaultValue={p?.estado_civil ?? ""} /></Campo>
             <Campo label="Filiação 1 (em geral, a mãe)" className="md:col-span-3"><input className="input" name="filiacao_1" defaultValue={p?.filiacao_1 ?? ""} /></Campo>
             <Campo label="Filiação 2 (em geral, o pai)" className="md:col-span-3"><input className="input" name="filiacao_2" defaultValue={p?.filiacao_2 ?? ""} /></Campo>
-            <Campo label="Data de óbito (só pessoa física)" className="md:col-span-2"><input className="input" type="date" name="data_obito" max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>
             <Campo label="E-mail" className="md:col-span-2"><input className="input" type="email" name="email" defaultValue={p?.email ?? ""} /></Campo>
             <Campo label="WhatsApp (DDD + número)" className="md:col-span-2"><input className="input" name="whatsapp" defaultValue={p?.whatsapp ?? ""} /></Campo>
             <Campo label="Telefone" className="md:col-span-2"><input className="input" name="telefone" defaultValue={p?.telefone ?? ""} /></Campo>
           </div>
           <EnderecoCampos inicial={p ?? undefined} />
           <Campo label="Observação"><textarea className="input" rows={2} name="observacao" defaultValue={p?.observacao ?? ""} /></Campo>
+          {/* Uso raro: fica por último e fora da tecla Tab, para não ser preenchido sem querer. */}
+          <Campo label="Data de óbito (só pessoa física)" className="w-full sm:max-w-xs"><input className="input" type="date" name="data_obito" tabIndex={-1} max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>
           {!ro && <div><button className="btn">Salvar</button></div>}
         </fieldset>
       </form>
