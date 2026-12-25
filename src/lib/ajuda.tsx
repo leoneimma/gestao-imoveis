@@ -251,7 +251,7 @@ export const SECOES: SecaoAjuda[] = [
         <Lista>
           <li><B>Ônus:</B> marque nos atos que gravam o imóvel (hipoteca, penhora, usufruto) e informe o ato que o cancelou. Sem cancelamento, ele aparece como ônus em aberto.</li>
           <li><B>Titulares:</B> escreva a fração como 1/3 ou 33,5. As frações precisam somar 100%. Quando o registro não traz a divisão, marque “divisão presumida”. Todo titular fica ligado à tela <B>Pessoas</B>: ao escrever o nome de um novo, o sistema usa a pessoa com o mesmo CPF ou o mesmo nome completo e, se não houver, cadastra.</li>
-          <li><B>Titular que faleceu:</B> clique no nome do titular e informe a <B>Data de óbito</B> no cadastro da pessoa. A lista do patrimônio e a ficha do imóvel passam a avisar. Depois que o inventário constar da matrícula, informe em <B>Até</B> a data de fim desse titular e acrescente os novos.</li>
+          <li><B>Titular que faleceu:</B> clique no nome do titular e informe a <B>Data de óbito</B> no cadastro da pessoa. A lista do patrimônio mostra “óbito em” com a data, ao lado do nome, e a ficha do imóvel traz um aviso. Depois que o inventário constar da matrícula, informe em <B>Até</B> a data de fim desse titular e acrescente os novos.</li>
           <li><B>Certidões:</B> guarde a data de emissão e as folhas recebidas, para saber quais precisam ser renovadas ou completadas.</li>
         </Lista>
         <Dica>A transcrição ajuda na consulta, mas quem prova é a certidão atualizada do cartório.</Dica>
