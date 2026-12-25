@@ -199,7 +199,7 @@ export const SECOES: SecaoAjuda[] = [
       <>
         <p>A partir de 2027, o IPTU do prédio é a soma dos carnês do ano. O total é dividido entre as salas/apts pela área de cada uma. A área comum (corredores, escada) entra na mesma proporção.</p>
         <Lista>
-          <li><B>Sala/apt alugada:</B> a parte vai para o contrato do inquilino, em 12 parcelas mensais.</li>
+          <li><B>Sala/apt alugada:</B> a parte vai para o contrato do inquilino, em 12 parcelas mensais. Se o contrato tiver mais de uma sala/apt, cada parcela é dividida entre elas pela área.</li>
           <li><B>Sala/apt de uso do proprietário</B>: a parte fica com quem usa.</li>
           <li><B>Sala/apt vaga ou de temporada:</B> a parte é dividida entre os proprietários, pelo percentual de cada um.</li>
         </Lista>
@@ -207,7 +207,7 @@ export const SECOES: SecaoAjuda[] = [
         <Passos>
           <li>Abra <B>IPTU e rateio</B> e escolha o ano.</li>
           <li>Em <B>Carnês do ano</B>, digite o valor de cada inscrição e clique em <B>Salvar carnês e atualizar o rateio</B>.</li>
-          <li>O sistema troca o IPTU dos contratos e dos lançamentos ainda não pagos. Se algum mês já foi pago com o valor antigo, a diferença entra num lançamento separado.</li>
+          <li>O sistema troca o IPTU dos contratos e dos lançamentos ainda não pagos. Se algum mês já foi pago com o valor antigo, a diferença entra num lançamento separado, por sala/apt.</li>
         </Passos>
         <p>No <B>Acerto entre proprietários</B>, registre quem pagou o carnê e quanto. O sistema compara o que cada um pagou e recebeu dos inquilinos com o que cabe a cada um, e mostra o saldo. Quando o saldo for pago, registre a quitação.</p>
         <Dica>Se uma sala/apt for alugada ou desocupada durante o ano, clique em <B>Recalcular rateio</B> para atualizar.</Dica>

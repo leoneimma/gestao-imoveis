@@ -101,7 +101,9 @@ npm run build
 
 ## Mapa de dados
 
-Situação em produção, conferida em 23/12/2026: 45 tabelas, migrações 0001 a 0009 e 0011 a 0019 aplicadas. A migração **0010 não foi aplicada**: `rateio_iptu` e `acerto_proprietario` existem no código, mas não no banco, e por isso a tela IPTU e rateio não funciona. Só aplicar com autorização do dono.
+Situação em produção, conferida em 25/12/2026: 46 tabelas, migrações 0001 a 0009 e 0011 a 0019 aplicadas. A **0010 não existe mais**: nunca foi aplicada e foi substituída pela 0020, com o cálculo corrigido. A **0020 ainda não foi aplicada**: `rateio_iptu` e `acerto_proprietario` existem no código, mas não no banco, e por isso a tela IPTU e rateio não funciona. Só aplicar com autorização do dono.
+
+Toda semana é feita uma cópia do banco, com teste de restauração, guardada fora do repositório. A cópia não inclui os arquivos enviados (contratos, documentos e PDFs das matrículas).
 
 ### Como as tabelas se encadeiam
 
@@ -206,6 +208,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - `vw_lancamento_saldo`: lançamento com valor pago, saldo e situação. **Para saber o que está pago, usar `situacao` desta visão.** A coluna `status` da tabela fica `aberto` mesmo depois do pagamento.
 - `vw_pat_onus_vigente`: ônus ainda em vigor.
 - `gerar_lancamentos(competência)`: cria os lançamentos do mês sem duplicar.
+- `ratear_iptu(imóvel, ano)` e `acerto_iptu(imóvel, ano)` (na 0020, ainda não aplicada): dividem o IPTU e calculam o saldo entre os proprietários. A primeira grava com permissão própria e confere dentro dela se a pessoa pode lançar e ver o imóvel.
 - `valor_vigente(contrato, conta, data)`: valor válido naquela data.
 - `papel_atual`, `pode_ler`, `pode_lancar`, `e_admin`, `pode_ver_patrimonio`, `pode_editar_patrimonio`: usadas nas políticas de acesso.
 - Travas no banco: contrato, despesa, rateio e lançamento não aceitam sala de outro imóvel; quem usa a sala precisa ser proprietário do imóvel; o nome do imóvel é único, sem diferenciar maiúsculas nem espaços.
@@ -240,6 +243,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 ### IPTU, a partir de 2027
 - A soma dos carnês é dividida pela área total de cada sala, com a área comum distribuída na mesma proporção.
 - Sala alugada: 12 parcelas no contrato. Uso do proprietário: paga quem usa. Vaga ou temporada: divide pelo percentual dos proprietários.
+- Contrato com várias salas: a parcela do mês é dividida entre as salas pela área, e a soma fecha com o valor do contrato.
 - Até sair o carnê do ano, usar o último como estimativa. O acerto entre proprietários é anual.
 
 ### Despesas e cobranças
