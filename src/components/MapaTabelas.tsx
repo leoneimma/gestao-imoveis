@@ -17,7 +17,7 @@ const AREAS: Record<Area, { nome: string; fundo: string; borda: string; texto: s
 
 const T: Tabela[] = [
   // Coluna 0 – pessoas
-  { id: "pessoa", nome: "pessoa", area: "cadastro", col: 0, lin: 1, desc: "Qualquer pessoa ou empresa: locatários, proprietários, fiadores, imobiliária. Guarda CPF/CNPJ, contatos e endereço." },
+  { id: "pessoa", nome: "pessoa", area: "cadastro", col: 0, lin: 1, desc: "Qualquer pessoa ou empresa: locatários, proprietários, fiadores, imobiliária. Guarda CPF/CNPJ, contatos, endereço e data de óbito." },
   { id: "proprietario", nome: "proprietario", area: "cadastro", col: 0, lin: 3, desc: "Marca quais pessoas são donas de imóveis e a conta padrão de recebimento." },
   { id: "conta_bancaria", nome: "conta_bancaria", area: "cadastro", col: 0, lin: 5, desc: "Contas bancárias e chaves PIX de cada titular." },
   { id: "municipio", nome: "municipio", area: "cadastro", col: 0, lin: 7, desc: "Municípios do IBGE, usados nos endereços." },
@@ -58,7 +58,7 @@ const T: Tabela[] = [
   { id: "modelo_mensagem", nome: "modelo_mensagem", area: "apoio", col: 4, lin: 10.5, desc: "Modelos de mensagem de cobrança por WhatsApp e e-mail." },
   // Coluna 5 – patrimônio (só para quem tem a permissão)
   { id: "pat_titularidade", nome: "pat_titularidade", area: "patrimonio", col: 5, lin: 0, desc: "Quem é dono de cada imóvel conforme o registro, em fração exata, com início, fim e o ato de origem." },
-  { id: "pat_titular", nome: "pat_titular", area: "patrimonio", col: 5, lin: 1.5, desc: "Titulares do patrimônio, com CPF, em área restrita." },
+  { id: "pat_titular", nome: "pat_titular", area: "patrimonio", col: 5, lin: 1.5, desc: "Titulares do patrimônio. Cada um é ligado a uma pessoa, cadastrada se faltar." },
   { id: "pat_registro", nome: "pat_registro", area: "patrimonio", col: 5, lin: 3, desc: "Matrículas e transcrições no Registro de Imóveis, inclusive de terceiros, para referência." },
   { id: "pat_ato", nome: "pat_ato", area: "patrimonio", col: 5, lin: 4.5, desc: "Atos de cada registro (R-1, AV-2…): data, natureza, valor na moeda da época, ônus, cancelamento e conferência." },
   { id: "pat_ato_parte", nome: "pat_ato_parte", area: "patrimonio", col: 5, lin: 6, desc: "Pessoas de cada ato: transmitente, adquirente, credor, usufrutuário." },

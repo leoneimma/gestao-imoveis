@@ -250,7 +250,8 @@ export const SECOES: SecaoAjuda[] = [
         <p><B>Conferir os atos:</B> abra o registro e clique num ato (R-1, AV-2…). O PDF abre ao lado, na página do ato. Corrija o que for preciso e use <B>Salvar e marcar como conferido</B>; o sistema passa ao próximo. Se alterar um ato já conferido sem marcar de novo, ele volta a ficar “a conferir”.</p>
         <Lista>
           <li><B>Ônus:</B> marque nos atos que gravam o imóvel (hipoteca, penhora, usufruto) e informe o ato que o cancelou. Sem cancelamento, ele aparece como ônus em aberto.</li>
-          <li><B>Titulares:</B> escreva a fração como 1/3 ou 33,5. As frações precisam somar 100%. Quando o registro não traz a divisão, marque “divisão presumida”.</li>
+          <li><B>Titulares:</B> escreva a fração como 1/3 ou 33,5. As frações precisam somar 100%. Quando o registro não traz a divisão, marque “divisão presumida”. Todo titular fica ligado à tela <B>Pessoas</B>: ao escrever o nome de um novo, o sistema usa a pessoa com o mesmo CPF ou o mesmo nome completo e, se não houver, cadastra.</li>
+          <li><B>Titular que faleceu:</B> clique no nome do titular e informe a <B>Data de óbito</B> no cadastro da pessoa. A lista do patrimônio e a ficha do imóvel passam a avisar. Depois que o inventário constar da matrícula, informe em <B>Até</B> a data de fim desse titular e acrescente os novos.</li>
           <li><B>Certidões:</B> guarde a data de emissão e as folhas recebidas, para saber quais precisam ser renovadas ou completadas.</li>
         </Lista>
         <Dica>A transcrição ajuda na consulta, mas quem prova é a certidão atualizada do cartório.</Dica>
@@ -289,6 +290,8 @@ export const SECOES: SecaoAjuda[] = [
       <>
         <p><B>Colar dados:</B> no alto do cadastro, cole a qualificação copiada de um contrato (ou uma ficha com “Nome:”, “CPF:”…, ou uma assinatura de e-mail) e clique em <B>Identificar e preencher</B>. O sistema reconhece nome, CPF/CNPJ, RG, nacionalidade, estado civil, profissão, e-mail, celular, telefone e o endereço completo, e coloca cada um no seu campo. Confira e clique em Salvar.</p>
         <p>Cadastre CPF ou CNPJ, contatos (WhatsApp e e-mail são usados nas cobranças) e endereço. Ao digitar o <B>CEP</B>, a rua, o bairro e a cidade são preenchidos. Sem o CEP, preencha rua, município e UF e use <B>Buscar CEP pelo endereço</B>: se a rua tiver mais de um CEP (por faixa de número), escolha na lista.</p>
+        <p><B>Proprietários:</B> todos os titulares do patrimônio também aparecem aqui, mesmo sem contrato de aluguel. Quem é só vendedor ou credor antigo numa matrícula continua apenas no patrimônio.</p>
+        <p><B>Data de óbito:</B> preencha quando a pessoa tiver falecido. O cadastro continua, porque o imóvel pode ficar em nome dela até o inventário, e a lista mostra a data ao lado do nome.</p>
         <p><B>Documentos:</B> na ficha da pessoa, o quadro Documentos guarda cópias de identidade, CPF, comprovantes, contrato social, procuração etc. Escolha a categoria, escreva uma descrição se quiser e envie o PDF ou a foto (no celular, dá para fotografar na hora).</p>
         <p><B>Empresas e representantes:</B> na ficha de uma pessoa jurídica aparece o quadro <B>Representantes</B>. Escolha a pessoa física, informe o cargo (sócio-administrador, diretor, procurador…) e marque o <B>principal</B>. Nos contratos, a empresa é qualificada “neste ato representada por” esse representante. Na ficha da pessoa física aparece o quadro <B>Representa</B>, com as empresas ligadas a ela.</p>
       </>
@@ -315,7 +318,7 @@ export const SECOES: SecaoAjuda[] = [
         <li><B>Cobrança por beneficiário:</B> para cada beneficiário, o nome que assina a cobrança e a conta com a chave PIX. Os <B>padrões gerais</B> (remetente, e-mail de envio e PIX) só valem quando o beneficiário não tem os seus.</li>
         <li><B>Contas bancárias</B> de cada titular.</li>
         <li><B>Modelos de mensagem</B> de WhatsApp e e-mail.</li>
-        <li><B>Importar planilha antiga:</B> carrega o livro de locações usado antes do sistema. Envie a planilha e o arquivo de configuração (.json), que traz os proprietários, as salas/apts e as condições dos contratos. O arquivo de configuração tem dados pessoais e fica guardado só com o administrador, na pasta de trabalho. Com dados no sistema, é preciso marcar <B>Apagar os dados atuais e importar de novo</B>, que troca pessoas, contratos, lançamentos, pagamentos e despesas de todos os imóveis. Os imóveis com matrícula ou titular continuam, com tudo o que há no patrimônio.</li>
+        <li><B>Importar planilha antiga:</B> carrega o livro de locações usado antes do sistema. Envie a planilha e o arquivo de configuração (.json), que traz os proprietários, as salas/apts e as condições dos contratos. O arquivo de configuração tem dados pessoais e fica guardado só com o administrador, na pasta de trabalho. Com dados no sistema, é preciso marcar <B>Apagar os dados atuais e importar de novo</B>, que troca pessoas, contratos, lançamentos, pagamentos e despesas de todos os imóveis. Os imóveis com matrícula ou titular continuam, com tudo o que há no patrimônio, e os titulares que não estão na planilha continuam em Pessoas.</li>
       </Lista>
     ),
   },

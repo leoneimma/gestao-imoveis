@@ -3,13 +3,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirLancar } from "@/lib/auth";
 import { txt, int, digitos } from "@/lib/form";
+import { hojeBrasil } from "@/lib/format";
 
 export async function salvarPessoa(f: FormData) {
   const { supabase } = await exigirLancar();
   const id = txt(f, "id");
   const whats = digitos(txt(f, "whatsapp"));
+  const tipo = (txt(f, "tipo") ?? "PF") as "PF" | "PJ";
+  const data_obito = tipo === "PF" ? txt(f, "data_obito") : null;
+  if (data_obito && data_obito > hojeBrasil()) redirect(`/pessoas/${id ?? "nova"}?erro=${encodeURIComponent("A data de óbito não pode ser futura.")}`);
   const registro = {
-    tipo: (txt(f, "tipo") ?? "PF") as "PF" | "PJ",
+    tipo,
     nome: txt(f, "nome")!,
     nome_curto: txt(f, "nome_curto"),
     documento: digitos(txt(f, "documento")),
@@ -17,6 +21,7 @@ export async function salvarPessoa(f: FormData) {
     nacionalidade: txt(f, "nacionalidade"),
     profissao: txt(f, "profissao"),
     estado_civil: txt(f, "estado_civil"),
+    data_obito,
     email: txt(f, "email")?.toLowerCase() ?? null,
     whatsapp: whats ? (whats.startsWith("55") ? `+${whats}` : `+55${whats}`) : null,
     telefone: txt(f, "telefone"),
@@ -42,6 +47,7 @@ export async function salvarPessoa(f: FormData) {
     : await supabase.from("pessoa").insert(registro).select("id").single();
   if (error) throw new Error(error.message);
   revalidatePath("/pessoas");
+  revalidatePath("/patrimonio", "layout");
   redirect(`/pessoas/${data.id}?ok=1`);
 }
 

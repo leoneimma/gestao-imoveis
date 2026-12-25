@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sessao, podeLancar } from "@/lib/auth";
+import { data, hojeBrasil } from "@/lib/format";
 import { Titulo, Campo, Aviso } from "@/components/ui";
 import { EnderecoCampos } from "@/components/EnderecoCampos";
 import { ColarDados } from "@/components/ColarDados";
@@ -29,7 +30,7 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
 
   return (
     <div>
-      <Titulo>{nova ? "Nova pessoa" : p?.nome}</Titulo>
+      <Titulo>{nova ? "Nova pessoa" : p?.nome}{p?.data_obito && <> <span className="badge bg-slate-200 text-slate-700">óbito em {data(p.data_obito)}</span></>}</Titulo>
       {ok && <Aviso tipo="ok">Salvo.</Aviso>}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <form action={salvarPessoa} className="card flex flex-col gap-4">
@@ -45,6 +46,7 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
             <Campo label="Nacionalidade"><input className="input" name="nacionalidade" defaultValue={p?.nacionalidade ?? "brasileira"} /></Campo>
             <Campo label="Profissão"><input className="input" name="profissao" defaultValue={p?.profissao ?? ""} /></Campo>
             <Campo label="Estado civil"><input className="input" name="estado_civil" defaultValue={p?.estado_civil ?? ""} /></Campo>
+            <Campo label="Data de óbito (só pessoa física)" className="md:col-span-2"><input className="input" type="date" name="data_obito" max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>
             <Campo label="E-mail" className="md:col-span-2"><input className="input" type="email" name="email" defaultValue={p?.email ?? ""} /></Campo>
             <Campo label="WhatsApp (DDD + número)" className="md:col-span-2"><input className="input" name="whatsapp" defaultValue={p?.whatsapp ?? ""} /></Campo>
             <Campo label="Telefone" className="md:col-span-2"><input className="input" name="telefone" defaultValue={p?.telefone ?? ""} /></Campo>

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { sessao, podeLancar } from "@/lib/auth";
+import { data } from "@/lib/format";
 import { Titulo, LinkBtn, Vazio } from "@/components/ui";
 
 export default async function Pessoas({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
   const { supabase, papel } = await sessao();
-  let query = supabase.from("pessoa").select("id, nome, tipo, email, whatsapp, municipio_nome, uf, ativo").order("nome");
+  let query = supabase.from("pessoa").select("id, nome, tipo, email, whatsapp, municipio_nome, uf, ativo, data_obito").order("nome");
   if (q) query = query.ilike("nome", `%${q}%`);
   const { data: pessoas } = await query;
   return (
@@ -19,7 +20,7 @@ export default async function Pessoas({ searchParams }: { searchParams: Promise<
             <tbody>
               {pessoas.map((p) => (
                 <tr key={p.id}>
-                  <td><Link className="link" href={`/pessoas/${p.id}`}>{p.nome}</Link></td>
+                  <td><Link className="link" href={`/pessoas/${p.id}`}>{p.nome}</Link>{p.data_obito && <> <span className="badge bg-slate-200 text-slate-700">óbito em {data(p.data_obito)}</span></>}</td>
                   <td>{p.tipo}</td><td>{p.email}</td><td>{p.whatsapp}</td>
                   <td>{p.municipio_nome}{p.uf ? `/${p.uf}` : ""}</td>
                 </tr>

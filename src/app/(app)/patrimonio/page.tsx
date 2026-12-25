@@ -11,14 +11,14 @@ type Registro = {
   pat_ato: { conferido_em: string | null }[]; pat_arquivo: { caminho: string | null }[];
   pat_certidao: { emitida_em: string | null; folhas_recebidas: number | null; folhas_total: number | null }[];
 };
-type Titularidade = { direito: string; fim: string | null; fracao_num: number; fracao_den: number; presumida: boolean; pat_titular: { id: string; nome: string } };
+type Titularidade = { direito: string; fim: string | null; fracao_num: number; fracao_den: number; presumida: boolean; pat_titular: { id: string; nome: string; pessoa: { data_obito: string | null } | null } };
 
 export default async function Patrimonio({ searchParams }: { searchParams: Promise<{ q?: string; titular?: string; ok?: string; erro?: string }> }) {
   const sp = await searchParams;
   const { supabase, podeEditar } = await exigirVerPatrimonio();
   const q = sp.q?.trim() ?? "";
   const [{ data: imoveis, error }, { data: registros }, { data: onus }, achados] = await Promise.all([
-    supabase.from("imovel").select(`*, contrato(${VIGENCIA}), imovel_proprietario(percentual, proprietario:proprietario_id(pessoa:pessoa_id(nome))), pat_titularidade(direito, fim, fracao_num, fracao_den, presumida, pat_titular(id, nome))`).order("nome"),
+    supabase.from("imovel").select(`*, contrato(${VIGENCIA}), imovel_proprietario(percentual, proprietario:proprietario_id(pessoa:pessoa_id(nome))), pat_titularidade(direito, fim, fracao_num, fracao_den, presumida, pat_titular(id, nome, pessoa:pessoa_id(data_obito)))`).order("nome"),
     supabase.from("pat_registro").select("id, imovel_id, tipo, numero, denominacao, observacao, pat_ato(conferido_em), pat_arquivo(caminho), pat_certidao(emitida_em, folhas_recebidas, folhas_total)").order("numero"),
     supabase.from("vw_pat_onus_vigente").select("id, registro_id, imovel_id, tipo, numero, natureza"),
     q ? supabase.from("pat_pagina").select("arquivo_id, pagina, texto, pat_arquivo(registro_id, pat_registro(tipo, numero, denominacao))").textSearch("busca", q, { type: "websearch", config: "portuguese" }).limit(50) : null,
@@ -73,6 +73,7 @@ export default async function Patrimonio({ searchParams }: { searchParams: Promi
                     {pend > 0 && <span className="badge bg-amber-100 text-amber-800">{pend} a conferir</span>}</td>
                   <td>{ts.map((t, k) => <div key={k}>{primeiros(t.pat_titular.nome)} {mostrarFracao(t.fracao_num, t.fracao_den)}{t.direito !== "plena" && ` (${t.direito === "nua" ? "nua-propriedade" : "usufruto"})`}{t.presumida && <span title="Divisão presumida: o registro não traz os percentuais"> *</span>}</div>)}
                     {!ts.length && donos(i.imovel_proprietario).map((d) => <div key={d.nome} title="Percentual usado nos aluguéis; falta informar o titular na ficha">{primeiros(d.nome)} {numero(d.percentual, 3)}% <span className="text-xs text-slate-500">(aluguéis)</span></div>)}
+                    {ts.some((t) => t.pat_titular.pessoa?.data_obito) && <span className="badge bg-slate-200 text-slate-700" title="Um dos titulares tem data de óbito. Veja na ficha do imóvel.">óbito de titular</span>}
                     {ts.length > 0 && !somaInteiro(ts.filter((t) => t.direito !== "usufruto")) && <span className="badge bg-red-100 text-red-800">não soma 100%</span>}</td>
                   <td className="num">{numero(i.area_terreno_m2)}</td>
                   <td className="num">{numero(i.area_construida_m2 ?? i.area_averbada_m2)}</td>

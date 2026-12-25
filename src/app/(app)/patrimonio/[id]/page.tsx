@@ -10,7 +10,7 @@ import { excluirTitularidade, salvarTitularidade } from "../acoes";
 import { salvarMatricula } from "../../imoveis/acoes";
 import { FormImovel, FormRegistro } from "../formularios";
 
-type Titular = { id: string; nome: string; documento: string | null; observacao: string | null };
+type Titular = { id: string; nome: string; documento: string | null; observacao: string | null; pessoa: { id: string; data_obito: string | null } | null };
 type Titularidade = { id: string; titular_id: string; direito: string; fracao_num: number; fracao_den: number; inicio: string | null; fim: string | null; presumida: boolean; observacao: string | null; pat_titular: Titular };
 type Ato = { id: string; tipo: string; numero: number; data: string | null; natureza: string; valor: number | null; moeda: string; onus: boolean; cancelado_por_id: string | null; conferido_em: string | null };
 type Registro = Record<string, unknown> & { id: string; tipo: string; numero: string; denominacao: string | null; cartorio: string; area_m2: number | null; descricao: string | null; pat_ato: Ato[]; pat_arquivo: { id: string; nome: string; caminho: string | null }[]; pat_certidao: { id: string; emitida_em: string | null; folhas_recebidas: number | null; folhas_total: number | null }[] };
@@ -25,7 +25,7 @@ export default async function FichaImovel({ params, searchParams }: { params: Pr
   const [{ data: im }, { data: regs }, { data: tits }, { data: titulares }] = await Promise.all([
     supabase.from("imovel").select(`*, matricula_iptu(id, inscricao, descricao, area_m2, iptu_anual(ano, valor_anual)), unidade(id), contrato(id, codigo, ${VIGENCIA}), imovel_proprietario(percentual, proprietario:proprietario_id(pessoa:pessoa_id(nome)))`).eq("id", id).maybeSingle(),
     supabase.from("pat_registro").select("*, pat_ato(id, tipo, numero, data, natureza, valor, moeda, onus, cancelado_por_id, conferido_em), pat_arquivo(id, nome, caminho), pat_certidao(id, emitida_em, folhas_recebidas, folhas_total)").eq("imovel_id", id).order("numero"),
-    supabase.from("pat_titularidade").select("*, pat_titular(id, nome, documento, observacao)").eq("imovel_id", id).order("inicio"),
+    supabase.from("pat_titularidade").select("*, pat_titular(id, nome, documento, observacao, pessoa:pessoa_id(id, data_obito))").eq("imovel_id", id).order("inicio"),
     supabase.from("pat_titular").select("id, nome").order("nome"),
   ]);
   if (!im) notFound();
@@ -33,6 +33,7 @@ export default async function FichaImovel({ params, searchParams }: { params: Pr
   const todas = (tits ?? []) as unknown as Titularidade[];
   const vigentes = todas.filter((t) => !t.fim), passadas = todas.filter((t) => t.fim);
   const soma = somaInteiro(vigentes.filter((t) => t.direito !== "usufruto"));
+  const comObito = [...new Map(vigentes.filter((t) => t.pat_titular.pessoa?.data_obito).map((t) => [t.titular_id, t.pat_titular])).values()];
   const onus = registros.flatMap((r) => r.pat_ato.filter((a) => a.onus && !a.cancelado_por_id).map((a) => ({ ...a, r })));
   const aConferir = registros.reduce((s, r) => s + r.pat_ato.filter((a) => !a.conferido_em).length, 0);
   const inscricoes = im.matricula_iptu as { id: string; inscricao: string; descricao: string | null; area_m2: number | null; iptu_anual: { ano: number; valor_anual: number }[] }[];
@@ -122,6 +123,7 @@ export default async function FichaImovel({ params, searchParams }: { params: Pr
         <h2 className="mb-1">Titulares</h2>
         <p className="mb-2 text-xs text-slate-500">É a propriedade do imóvel. Não muda os percentuais usados nos aluguéis e rateios{donos.length > 0 && ` (${donos.map((d) => `${d.proprietario.pessoa.nome} ${numero(d.percentual, 3)}%`).join(", ")})`}.</p>
         {vigentes.length > 0 && !soma && <Aviso tipo="erro">As frações da propriedade não somam 100%.</Aviso>}
+        {comObito.length > 0 && <Aviso>Óbito registrado: {comObito.map((t) => `${t.nome} (${data(t.pessoa!.data_obito)})`).join("; ")}. A parte continua neste nome até o inventário constar da matrícula. Depois disso, informe a data de fim e acrescente os novos titulares.</Aviso>}
         <TabelaTitulares linhas={vigentes} imovelId={im.id} titulares={titulares ?? []} podeEditar={podeEditar} />
         {passadas.length > 0 && <details className="mt-3"><summary className="text-sm font-medium">Titulares anteriores ({passadas.length})</summary><TabelaTitulares linhas={passadas} imovelId={im.id} titulares={titulares ?? []} podeEditar={podeEditar} /></details>}
         {podeEditar && <details className="mt-3"><summary className="link text-sm">Adicionar titular</summary><FormTitularidade imovelId={im.id} titulares={titulares ?? []} /></details>}
@@ -140,7 +142,7 @@ function TabelaTitulares({ linhas, imovelId, titulares, podeEditar }: { linhas: 
         <thead><tr><th>Titular</th><th>Direito</th><th className="num">Fração</th><th>Período</th><th>Observação</th>{podeEditar && <th></th>}</tr></thead>
         <tbody>{linhas.map((t) => (
           <tr key={t.id}>
-            <td>{t.pat_titular.nome}<div className="text-xs text-slate-500">{documentoFmt(t.pat_titular.documento)}</div></td>
+            <td>{t.pat_titular.pessoa ? <Link className="link" href={`/pessoas/${t.pat_titular.pessoa.id}`}>{t.pat_titular.nome}</Link> : t.pat_titular.nome}<div className="text-xs text-slate-500">{documentoFmt(t.pat_titular.documento)}</div></td>
             <td>{DIREITOS[t.direito]}</td>
             <td className="num whitespace-nowrap">{mostrarFracao(t.fracao_num, t.fracao_den)}{t.presumida && <div><span className="badge bg-amber-100 text-amber-800">presumida</span></div>}</td>
             <td>{t.inicio ? `desde ${data(t.inicio)}` : ""}{t.fim ? ` até ${data(t.fim)}` : ""}</td>
