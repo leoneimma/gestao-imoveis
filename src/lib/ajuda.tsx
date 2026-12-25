@@ -63,7 +63,7 @@ export const SECOES: SecaoAjuda[] = [
           <li>Lance as contas do prédio em <B>Despesas</B> (elevador, limpeza, água, luz, obras).</li>
           <li>No fim do ano, use <B>Relatórios</B> para ver os rendimentos de cada beneficiário, para o Imposto de Renda.</li>
         </Passos>
-        <Dica>O índice do mês é atualizado sozinho todos os dias pelo Banco Central. O IVAR não tem fonte automática: digite-o em Índices.</Dica>
+        <Dica>O índice do mês é atualizado sozinho todos os dias pelo Banco Central. O IVAR não tem fonte automática: siga o passo a passo da seção Índices.</Dica>
       </>
     ),
   },
@@ -149,7 +149,7 @@ export const SECOES: SecaoAjuda[] = [
         <p>O reajuste usa o acumulado dos <B>12 meses anteriores</B> ao mês-base de cada índice do contrato. Quando há mais de um índice, vale o critério do contrato: <i>média</i>, <i>maior</i> ou <i>único</i>. Se o índice for negativo, o aluguel não é reduzido.</p>
         <Passos>
           <li>A tela lista os contratos com reajuste pendente, com o nome do imóvel, e mostra o cálculo de cada índice. Com um imóvel escolhido no menu lateral, só aparecem os contratos dele.</li>
-          <li>Se faltar algum índice (por exemplo o IVAR), aparece um aviso. Digite o valor em Índices.</li>
+          <li>Se faltar algum índice (por exemplo o IVAR), aparece um aviso. O passo a passo para lançar o mês que falta está na seção Índices desta ajuda.</li>
           <li>Clique em <B>Aplicar</B> para gravar o novo aluguel a partir da data escolhida, em <B>Comunicado</B> para gerar a notificação ao locatário antes de aplicar, ou em <B>Dispensar</B> se não for reajustar.</li>
         </Passos>
         <p>Reajustes atrasados são calculados em cadeia: um ano sobre o outro.</p>
@@ -301,7 +301,15 @@ export const SECOES: SecaoAjuda[] = [
     corpo: (
       <>
         <p>Os índices são buscados no Banco Central todos os dias. O botão <B>Atualizar do Banco Central</B> força a busca na hora.</p>
-        <p>O <B>IVAR</B> (FGV) não tem fonte pública automática: digite o valor mensal ou cole a série em <B>Colar série</B>.</p>
+        <p>O <B>IVAR</B> (FGV) não está no Banco Central. A FGV publica o valor de cada mês no começo do mês seguinte, por volta do dia 7. Para lançar:</p>
+        <Passos>
+          <li>Abra a <a className="underline" href="https://portal.fgv.br/noticias/ivar-alugueis-residenciais-2026" target="_blank" rel="noreferrer">página do IVAR de 2026 no portal da FGV</a>. Para outro ano, procure por “IVAR” e o ano no portal da FGV.</li>
+          <li>Na tabela, encontre o mês e copie o número da coluna <B>Mensal</B>. Não use a coluna <B>Acumulado 12 meses</B>: o sistema faz essa conta sozinho.</li>
+          <li>Na tela <B>Índices</B>, no quadro <B>Lançar um mês</B>, escolha <B>IVAR (FGV)</B>, o mês a que o valor se refere e a variação, com o sinal de menos se for queda. Em <B>Fonte</B>, escreva “FGV IBRE”.</li>
+          <li>Clique em <B>Salvar</B> e confira o valor na tabela da mesma tela. Se o mês já existia, o valor novo substitui o antigo.</li>
+        </Passos>
+        <p>Para lançar vários meses de uma vez, use <B>Colar série</B>, com um mês por linha, como 01/2026;0,45.</p>
+        <Dica>Antes de reajustar um contrato que usa o IVAR, confira se os 12 meses anteriores ao mês-base estão preenchidos. Se faltar um mês, o IVAR fica fora da conta e o percentual sai diferente.</Dica>
       </>
     ),
   },

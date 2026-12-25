@@ -237,7 +237,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 ### Reajustes e atraso
 - O reajuste usa os 12 meses anteriores ao mês da data-base. O critério (maior, média ou único) fica em cada contrato. Deflação não reduz o aluguel.
 - Reajustes atrasados são calculados em cadeia e podem ser aplicados, comunicados ou dispensados.
-- **O IVAR não tem nenhum valor cadastrado.** Os índices sem dados ficam fora da conta, então cadastrar o IVAR antes de reajustar contrato que o usa.
+- **O IVAR é lançado à mão**, porque não está no Banco Central. Fonte: tabela da coluna "Mensal" em https://portal.fgv.br/noticias/ivar-alugueis-residenciais-2026 (há uma página por ano), publicada por volta do dia 7 do mês seguinte. Um índice com mês faltando fica fora da conta, então conferir os 12 meses da janela antes de reajustar contrato que usa o IVAR.
 - Atraso: correção, juros ao mês e multa, conforme o contrato.
 
 ### IPTU, a partir de 2027

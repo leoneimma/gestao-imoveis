@@ -22,7 +22,7 @@ export default async function Indices() {
           <button className="btn">Atualizar do Banco Central</button>
         </form>
       )}>Índices econômicos (% ao mês)</Titulo>
-      <p className="mb-3 text-sm text-slate-500">Fonte: SGS do Banco Central, atualizado automaticamente todos os dias. O IVAR (FGV) não tem série pública automática e deve ser lançado manualmente.</p>
+      <p className="mb-3 text-sm text-slate-500">Fonte: SGS do Banco Central, atualizado automaticamente todos os dias. O IVAR não está no Banco Central e é lançado à mão, com o valor mensal do <a className="underline" href="https://portal.fgv.br/noticias/ivar-alugueis-residenciais-2026" target="_blank" rel="noreferrer">portal da FGV</a>, que sai por volta do dia 7 do mês seguinte.</p>
       <div className="card overflow-x-auto">
         <table className="tbl">
           <thead><tr><th>Mês</th>{indices?.map((i) => <th key={i.codigo} className="num">{i.nome}</th>)}</tr></thead>
