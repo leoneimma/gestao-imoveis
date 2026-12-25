@@ -10,6 +10,8 @@ export type DadosPessoa = {
   nacionalidade?: string;
   estado_civil?: string;
   profissao?: string;
+  filiacao_1?: string;
+  filiacao_2?: string;
   email?: string;
   whatsapp?: string;
   telefone?: string;
@@ -38,6 +40,16 @@ export function nomeProprio(s: string) {
   return t.toLowerCase().split(" ").map((p, i) => (i > 0 && PARTICULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1))).join(" ");
 }
 
+/** "Ana Lima e de José da Costa e Silva" -> os dois nomes. O "e" de um sobrenome não separa. */
+function separarFiliacao(s: string): string[] {
+  const t = limpa(s).replace(/^de\s+/i, "");
+  const porDe = t.split(/\s+e\s+de\s+/i);
+  if (porDe.length === 2) return porDe.map(nomeProprio);
+  const i = t.toLowerCase().lastIndexOf(" e ");
+  const segundo = i > 0 ? t.slice(i + 3).trim() : "";
+  return (segundo.includes(" ") ? [t.slice(0, i), segundo] : [t]).map(nomeProprio);
+}
+
 function cpfValido(cpf: string) {
   if (!/^\d{11}$/.test(cpf) || /^(\d)\1+$/.test(cpf)) return false;
   const dv = (n: number) => {
@@ -49,7 +61,7 @@ function cpfValido(cpf: string) {
   return dv(9) === Number(cpf[9]) && dv(10) === Number(cpf[10]);
 }
 
-const ROTULOS: [RegExp, keyof DadosPessoa | "endereco" | "cidade_uf" | "fone" | "cpf" | "cnpj"][] = [
+const ROTULOS: [RegExp, keyof DadosPessoa | "endereco" | "cidade_uf" | "fone" | "cpf" | "cnpj" | "filiacao"][] = [
   [/^(nome( completo)?|locat[áa]ri[oa]|locador[a]?|fiador[a]?|raz[ãa]o social|contratante|contratad[oa])$/i, "nome"],
   [/^(cpf( ?\/ ?mf)?)$/i, "cpf"],
   [/^(cnpj( ?\/ ?mf)?)$/i, "cnpj"],
@@ -58,6 +70,9 @@ const ROTULOS: [RegExp, keyof DadosPessoa | "endereco" | "cidade_uf" | "fone" | 
   [/^(nacionalidade)$/i, "nacionalidade"],
   [/^(estado civil)$/i, "estado_civil"],
   [/^(profiss[ãa]o|ocupa[çc][ãa]o)$/i, "profissao"],
+  [/^(filia[çc][ãa]o|filh[oa] de)$/i, "filiacao"],
+  [/^(m[ãa]e|nome da m[ãa]e|filia[çc][ãa]o 1)$/i, "filiacao_1"],
+  [/^(pai|nome do pai|filia[çc][ãa]o 2)$/i, "filiacao_2"],
   [/^(e-?mail|correio eletr[ôo]nico)$/i, "email"],
   [/^(whats(app)?|celular|cel\.?|telefone|fone|tel\.?|contato)$/i, "fone"],
   [/^(endere[çc]o( residencial| comercial)?|resid[êe]ncia|logradouro)$/i, "endereco"],
@@ -88,6 +103,8 @@ export function identificarPessoa(texto: string): Identificacao {
       d.documento = digitos(v);
       d.tipo = d.documento.length === 14 ? "PJ" : "PF";
     } else if (alvo === "endereco") enderecos.push(v);
+    else if (alvo === "filiacao") [d.filiacao_1, d.filiacao_2] = separarFiliacao(v);
+    else if (alvo === "filiacao_1" || alvo === "filiacao_2") d[alvo] = nomeProprio(v);
     else if (alvo === "nome") {
       // "LOCATÁRIA: FULANA, brasileira, ..." -> só o primeiro pedaço é o nome.
       const [nome, ...demais] = v.split(",");
@@ -108,6 +125,9 @@ export function identificarPessoa(texto: string): Identificacao {
   // 2) Padrões fortes.
   let m = tira(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);
   if (m && !d.email) d.email = m[0].toLowerCase();
+
+  m = tira(/\bfilh[oa] de\s+([^,;]+)/i);
+  if (m && !d.filiacao_1 && !d.filiacao_2) [d.filiacao_1, d.filiacao_2] = separarFiliacao(m[1]);
 
   m = tira(/(?:CNPJ(?:\/MF)?[^\d]{0,25})?\b(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})\b/i) ?? tira(/CNPJ(?:\/MF)?[^\d]{0,25}(\d{14})\b/i);
   if (m && !d.documento) { d.documento = digitos(m[1]); d.tipo = "PJ"; }

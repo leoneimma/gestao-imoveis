@@ -49,7 +49,7 @@ export default async function FichaImovel({ params, searchParams }: { params: Pr
 
   return (
     <div className="flex flex-col gap-4">
-      <Titulo acoes={<LinkBtn sec href="/patrimonio">Todos os imóveis</LinkBtn>}>{im.nome} <Badge valor={im.situacao} label={SITUACOES[im.situacao]} /></Titulo>
+      <Titulo acoes={<LinkBtn sec href="/patrimonio">Todos os imóveis</LinkBtn>}>{im.nome}{im.apelido && ` · ${im.apelido}`} <Badge valor={im.situacao} label={SITUACOES[im.situacao]} /></Titulo>
       {sp.erro && <Aviso tipo="erro">{sp.erro}</Aviso>}
       {sp.ok && <Aviso tipo="ok">{sp.ok}</Aviso>}
 

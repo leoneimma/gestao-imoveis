@@ -66,14 +66,13 @@ export default async function Patrimonio({ searchParams }: { searchParams: Promi
               const gravames = (onus ?? []).filter((o) => o.imovel_id === i.id);
               return (
                 <tr key={i.id}>
-                  <td><Link className="link" href={`/patrimonio/${i.id}`}>{i.nome}</Link>
+                  <td><Link className="link" href={`/patrimonio/${i.id}`}>{i.nome}</Link>{i.apelido && ` ${i.apelido}`}
                     <div className="text-xs text-slate-500">{[CLASSIFICACOES[i.classificacao], [i.logradouro, i.numero].filter(Boolean).join(", "), i.municipio_nome && `${i.municipio_nome}/${i.uf}`].filter(Boolean).join(" · ")}</div>
                     {(i.contrato as ContratoVigencia[]).some((c) => emVigor(c)) && <span className="badge bg-emerald-100 text-emerald-800">alugado</span>}</td>
                   <td>{!rs.length && <span className="text-slate-500">sem registro</span>}{rs.map((r) => <div key={r.id}><Link className="link whitespace-nowrap" href={`/patrimonio/registro/${r.id}`}>{nomeRegistro(r)}</Link></div>)}
                     {pend > 0 && <span className="badge bg-amber-100 text-amber-800">{pend} a conferir</span>}</td>
-                  <td>{ts.map((t, k) => <div key={k}>{primeiros(t.pat_titular.nome)} {mostrarFracao(t.fracao_num, t.fracao_den)}{t.direito !== "plena" && ` (${t.direito === "nua" ? "nua-propriedade" : "usufruto"})`}{t.presumida && <span title="Divisão presumida: o registro não traz os percentuais"> *</span>}</div>)}
+                  <td>{ts.map((t, k) => <div key={k}>{primeiros(t.pat_titular.nome)} {mostrarFracao(t.fracao_num, t.fracao_den)}{t.direito !== "plena" && ` (${t.direito === "nua" ? "nua-propriedade" : "usufruto"})`}{t.presumida && <span title="Divisão presumida: o registro não traz os percentuais"> *</span>}{t.pat_titular.pessoa?.data_obito && <> <span className="badge whitespace-nowrap bg-slate-200 text-slate-700">óbito em {data(t.pat_titular.pessoa.data_obito)}</span></>}</div>)}
                     {!ts.length && donos(i.imovel_proprietario).map((d) => <div key={d.nome} title="Percentual usado nos aluguéis; falta informar o titular na ficha">{primeiros(d.nome)} {numero(d.percentual, 3)}% <span className="text-xs text-slate-500">(aluguéis)</span></div>)}
-                    {ts.some((t) => t.pat_titular.pessoa?.data_obito) && <span className="badge bg-slate-200 text-slate-700" title="Um dos titulares tem data de óbito. Veja na ficha do imóvel.">óbito de titular</span>}
                     {ts.length > 0 && !somaInteiro(ts.filter((t) => t.direito !== "usufruto")) && <span className="badge bg-red-100 text-red-800">não soma 100%</span>}</td>
                   <td className="num">{numero(i.area_terreno_m2)}</td>
                   <td className="num">{numero(i.area_construida_m2 ?? i.area_averbada_m2)}</td>

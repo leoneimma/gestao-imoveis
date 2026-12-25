@@ -1,4 +1,5 @@
 "use server";
+import { codinomeRepetido, definirCodinome } from "@/lib/codinome";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirEditarPatrimonio } from "@/lib/auth";
@@ -19,10 +20,10 @@ export async function salvarPatImovel(f: FormData) {
   const { supabase } = await exigirEditarPatrimonio();
   const id = txt(f, "id");
   const rota = id ? rotaImovel(id) : "/patrimonio";
-  const nome = txt(f, "nome");
-  if (!nome) voltar(rota, { erro: "Informe o nome do imóvel." });
+  const c = definirCodinome(txt(f, "nome"), txt(f, "logradouro"), txt(f, "numero"));
+  if ("erro" in c) voltar(rota, { erro: c.erro });
   const reg = {
-    nome, nos_alugueis: txt(f, "nos_alugueis") === "sim", classificacao: txt(f, "classificacao"), situacao: txt(f, "situacao") ?? "proprio",
+    nome: c.codinome, apelido: txt(f, "apelido"), nos_alugueis: txt(f, "nos_alugueis") === "sim", classificacao: txt(f, "classificacao"), situacao: txt(f, "situacao") ?? "proprio",
     zona: txt(f, "zona") ?? "urbana", logradouro: txt(f, "logradouro"), numero: txt(f, "numero"), complemento: txt(f, "complemento"),
     bairro: txt(f, "bairro"), cep: digitos(txt(f, "cep")), municipio_nome: txt(f, "municipio_nome"), uf: txt(f, "uf")?.toUpperCase() ?? null,
     area_terreno_m2: num(f, "area_terreno_m2"), area_averbada_m2: num(f, "area_averbada_m2"), area_construida_m2: num(f, "area_construida_m2"),
@@ -37,9 +38,9 @@ export async function salvarPatImovel(f: FormData) {
   const r = id
     ? await supabase.from("imovel").update({ ...reg, ...(mudouCidade && { municipio_ibge: null }) }).eq("id", id).select("id").single()
     : await supabase.from("imovel").insert({ ...reg, tipo: "patrimonial" }).select("id").single();
-  if (r.error) voltar(rota, { erro: /não pode sair dos aluguéis/.test(r.error.message) ? "Este imóvel tem salas, contratos ou despesas, por isso toda a equipe precisa vê-lo." : repetido(r.error, "Já existe um imóvel com esse nome.") });
+  if (r.error) voltar(rota, { erro: /não pode sair dos aluguéis/.test(r.error.message) ? "Este imóvel tem salas, contratos ou despesas, por isso toda a equipe precisa vê-lo." : repetido(r.error, codinomeRepetido(reg.nome)) });
   revalidatePath("/", "layout");
-  voltar(rotaImovel(r.data.id), { ok: "Imóvel salvo." });
+  voltar(rotaImovel(r.data.id), { ok: `Imóvel ${reg.nome} salvo.` });
 }
 
 // --------------------------------------------------------------- titulares

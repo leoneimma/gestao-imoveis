@@ -4,14 +4,15 @@ import { redirect } from "next/navigation";
 import { exigirAdmin } from "@/lib/auth";
 import { txt, num, int, digitos } from "@/lib/form";
 import { numero } from "@/lib/format";
+import { codinomeRepetido, definirCodinome } from "@/lib/codinome";
 
 function voltar(aviso: { erro?: string; ok?: string }): never {
   const q = new URLSearchParams(aviso as Record<string, string>);
   redirect(`/imoveis?${q}`);
 }
 
-const nomeRepetido = (e: { code?: string; message: string }, nome: string) =>
-  e.code === "23505" && /imovel_nome_unico/.test(e.message) ? `Já existe um imóvel com o nome ${nome}. Use outro nome ou edite a existente.` : e.message;
+const erroImovel = (e: { code?: string; message: string }, codinome: string) =>
+  e.code === "23505" && /imovel_nome_unico/.test(e.message) ? codinomeRepetido(codinome) : e.message;
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -27,8 +28,11 @@ async function proprietarioDaPessoa(supabase: Supa, pessoa_id: string) {
 export async function salvarImovel(f: FormData) {
   const { supabase } = await exigirAdmin();
   const id = txt(f, "id");
+  const c = definirCodinome(txt(f, "nome"), txt(f, "logradouro"), txt(f, "numero"));
+  if ("erro" in c) voltar({ erro: c.erro });
   const reg = {
-    nome: txt(f, "nome")!,
+    nome: c.codinome,
+    apelido: txt(f, "apelido"),
     tipo: txt(f, "tipo") ?? "comercial",
     cep: digitos(txt(f, "cep")),
     logradouro: txt(f, "logradouro"),
@@ -43,9 +47,9 @@ export async function salvarImovel(f: FormData) {
     await supabase.from("municipio").upsert({ codigo_ibge: reg.municipio_ibge, nome: reg.municipio_nome, uf: reg.uf }, { ignoreDuplicates: true });
   if (id) {
     const { error } = await supabase.from("imovel").update(reg).eq("id", id);
-    if (error) voltar({ erro: nomeRepetido(error, reg.nome) });
+    if (error) voltar({ erro: erroImovel(error, reg.nome) });
     revalidatePath("/imoveis");
-    voltar({ ok: "Imóvel salva." });
+    voltar({ ok: `Imóvel ${reg.nome} salvo.` });
   }
 
   // Novo imóvel: proprietários escolhidos no próprio formulário.
@@ -58,17 +62,17 @@ export async function salvarImovel(f: FormData) {
   const total = r3(donos.reduce((s, d) => s + d.percentual, 0));
   if (total !== 100) voltar({ erro: `Os percentuais dos proprietários somam ${numero(total, 3)}%. Devem somar 100%.` });
 
-  const { data: jaExiste } = await supabase.from("imovel").select("id").ilike("nome", reg.nome.replace(/[\\%_]/g, (c) => `\\${c}`)).maybeSingle();
-  if (jaExiste) voltar({ erro: `Já existe um imóvel com o nome ${reg.nome}. Use outro nome ou edite a existente.` });
+  const { data: jaExiste } = await supabase.from("imovel").select("id").eq("nome", reg.nome).maybeSingle();
+  if (jaExiste) voltar({ erro: codinomeRepetido(reg.nome) });
   const { data: novo, error } = await supabase.from("imovel").insert(reg).select("id").single();
-  if (error) voltar({ erro: nomeRepetido(error, reg.nome) });
+  if (error) voltar({ erro: erroImovel(error, reg.nome) });
   for (const d of donos) {
     const proprietario_id = await proprietarioDaPessoa(supabase, d.pessoa_id);
     const r = await supabase.from("imovel_proprietario").insert({ imovel_id: novo.id, proprietario_id, percentual: d.percentual });
-    if (r.error) voltar({ erro: `Imóvel criada, mas um proprietário não foi gravado: ${r.error.message}` });
+    if (r.error) voltar({ erro: `Imóvel criado, mas um proprietário não foi gravado: ${r.error.message}` });
   }
   revalidatePath("/imoveis");
-  voltar({ ok: `Imóvel ${reg.nome} criada com ${donos.length} proprietário(s).` });
+  voltar({ ok: `Imóvel ${reg.nome} criado com ${donos.length} proprietário(s).` });
 }
 
 export async function salvarUnidade(f: FormData) {

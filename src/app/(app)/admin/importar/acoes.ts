@@ -31,16 +31,16 @@ export async function importarPlanilha(_: Resultado | null, f: FormData): Promis
     }
 
     // Só os dados dos aluguéis são substituídos. Imóvel com matrícula ou titular, ou fora dos aluguéis, continua com o mesmo código.
-    const { data: todos, error: e0 } = await supabase.from("imovel").select("id, nome, nos_alugueis, pat_registro(id), pat_titularidade(id), matricula_iptu(id)");
+    const { data: todos, error: e0 } = await supabase.from("imovel").select("id, nome, apelido, nos_alugueis, pat_registro(id), pat_titularidade(id), matricula_iptu(id)");
     if (e0) throw new Error(e0.message);
     const atuais = todos.filter((i) => i.nos_alugueis);
     const ficam = todos.filter((i) => !i.nos_alugueis || i.pat_registro.length || i.pat_titularidade.length);
-    // "Prédio 10" na planilha e "PREDIO10" no sistema são o mesmo imóvel.
+    // Reconhece o imóvel pelo codinome ou, se mudou, pelo apelido: "Prédio 10" e "PREDIO10" são o mesmo.
     const chave = (x: unknown) => String(x).normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
     let tabelas = plano.tabelas as Record<string, Record<string, unknown>[]>;
     const aproveitados: typeof todos = [];
     for (const novo of tabelas.imovel) {
-      const antigo = ficam.find((i) => chave(i.nome) === chave(novo.nome));
+      const antigo = ficam.find((i) => i.nome === novo.nome) ?? ficam.find((i) => i.apelido && chave(i.apelido) === chave(novo.apelido));
       if (!antigo) continue;
       aproveitados.push(antigo);
       tabelas = JSON.parse(JSON.stringify(tabelas).replaceAll(String(novo.id), antigo.id));
@@ -58,16 +58,16 @@ export async function importarPlanilha(_: Resultado | null, f: FormData): Promis
         imovel_proprietario: ["imovel_id", ids], matricula_iptu: ["imovel_id", ids],
         iptu_anual: ["matricula_id", trocados.flatMap((i) => i.matricula_iptu.map((m) => m.id as string))],
       };
-      const { data: vinculos, error: eV } = await supabase.from("pat_titular").select("id, pessoa:pessoa_id(id, nome, documento, data_obito)").not("pessoa_id", "is", null);
+      const { data: vinculos, error: eV } = await supabase.from("pat_titular").select("id, pessoa:pessoa_id(id, nome, documento, data_obito, filiacao_1, filiacao_2)").not("pessoa_id", "is", null);
       if (eV) throw new Error(eV.message);
       // O titular que está na planilha é trocado pela pessoa nova; o que não está continua cadastrado.
-      type Ligada = { id: string; nome: string; documento: string | null; data_obito: string | null };
+      type Ligada = { id: string; nome: string; documento: string | null; data_obito: string | null; filiacao_1: string | null; filiacao_2: string | null };
       const ligados = vinculos.map((v) => {
         const antiga = v.pessoa as unknown as Ligada;
         return { titular: v.id as string, antiga, nova: tabelas.pessoa.find((p) => (antiga.documento && p.documento === antiga.documento) || chave(p.nome) === chave(antiga.nome)) };
       });
       const manter = ligados.filter((l) => !l.nova).map((l) => l.antiga.id);
-      for (const l of ligados) if (l.nova && l.antiga.data_obito) l.nova.data_obito = l.antiga.data_obito;
+      for (const l of ligados) for (const campo of ["data_obito", "filiacao_1", "filiacao_2"] as const) if (l.nova && l.antiga[campo]) l.nova[campo] = l.antiga[campo];
       for (const t of APAGAR) {
         const q = supabase.from(t).delete();
         const { error } = await (alvo[t] ? q.in(...alvo[t]) : t === "pessoa" && manter.length ? q.not("id", "in", `(${manter.join(",")})`) : q.not(CHAVE[t] ?? "id", "is", null));

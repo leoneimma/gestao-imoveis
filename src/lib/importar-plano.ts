@@ -4,6 +4,7 @@
 // que fica fora do repositório (ver importar-config.ts).
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
+import { codinomeImovel } from "./codinome.ts";
 import type { ConfigImportacao, Locacao } from "./importar-config.ts";
 
 type Cel = string | number | Date | null;
@@ -108,7 +109,9 @@ export async function montarPlano(buf: ArrayBuffer, cfg: ConfigImportacao, ateCo
 
   // Imóvel
   const imovelId = uuid();
-  const imovel = [{ ...cfg.imovel, id: imovelId, nome: nomeEdificacao }];
+  const codinome = codinomeImovel(cfg.imovel.logradouro, cfg.imovel.numero);
+  if (!codinome) throw new Error("Não consegui montar o codinome do imóvel. Confira a rua e o número no arquivo de configuração.");
+  const imovel = [{ ...cfg.imovel, id: imovelId, nome: codinome, apelido: nomeEdificacao }];
   const imovel_proprietario = cfg.proprietarios.filter((p) => p.percentual)
     .map((p) => ({ imovel_id: imovelId, proprietario_id: prop[p.chave], percentual: p.percentual }));
 

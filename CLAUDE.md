@@ -51,6 +51,7 @@ Rotina automática: `vercel.json` chama `/api/cron/indices` todo dia às 9h UTC 
 | `src/lib/rateio.ts` | Divide valores em centavos pelo maior resto, de modo que a soma fecha exata |
 | `src/lib/mensagem.ts`, `envio.ts` | Texto da cobrança e envio por WhatsApp ou e-mail |
 | `src/lib/contrato-vars.ts`, `documento.ts` | Campos dos modelos e geração do Word |
+| `src/lib/codinome.ts` | Monta e confere o codinome do imóvel |
 | `src/lib/colar-pessoa.ts`, `colar-edificacao.ts` | "Colar dados": reconhece pessoa ou imóvel num texto |
 | `src/lib/format.ts`, `form.ts` | Formatação e leitura de números com vírgula |
 | `src/lib/importar-plano.ts` | Importação da planilha antiga. Os dados de pessoas, salas e contratos vêm de um `.json` à parte, conferido em `importar-config.ts`, que fica com o dono e nunca entra no repositório |
@@ -101,7 +102,7 @@ npm run build
 
 ## Mapa de dados
 
-Situação em produção, conferida em 25/12/2026: 48 tabelas, migrações 0001 a 0009 e 0011 a 0021 aplicadas. A 0010 não existe: foi substituída pela 0020, com o cálculo corrigido, antes de ser aplicada.
+Situação em produção, conferida em 25/12/2026: 48 tabelas, migrações 0001 a 0009 e 0011 a 0023 aplicadas. A 0010 não existe: foi substituída pela 0020, com o cálculo corrigido, antes de ser aplicada.
 
 Toda semana é feita uma cópia do banco, com teste de restauração, guardada fora do repositório. A cópia não inclui os arquivos enviados (contratos, documentos e PDFs das matrículas).
 
@@ -125,7 +126,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 
 | Tabela | Guarda | Liga-se a |
 |---|---|---|
-| `pessoa` | Pessoa física ou jurídica: documento, contatos, endereço e `data_obito` (só pessoa física) | `municipio` |
+| `pessoa` | Pessoa física ou jurídica: documento, contatos, endereço e, só para pessoa física, `filiacao_1`, `filiacao_2` e `data_obito` | `municipio` |
 | `pessoa_representante` | Quem representa cada empresa, cargo e o principal | `pessoa` (empresa e representante) |
 | `proprietario` | Quais pessoas são donas de imóveis, conta padrão e nome que assina a cobrança (`remetente_nome`) | `pessoa`, `conta_bancaria` |
 | `conta_bancaria` | Banco, agência, conta e chave PIX de cada titular | `pessoa` |
@@ -135,7 +136,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 
 | Tabela | Guarda | Liga-se a |
 |---|---|---|
-| `imovel` | Todos os imóveis, alugados ou não: endereço, tipo, situação, áreas, CIB e códigos do IRPF. `nos_alugueis` diz se toda a equipe vê o imóvel ou só quem vê o patrimônio | `municipio` |
+| `imovel` | Todos os imóveis, alugados ou não: codinome único (`nome`), `apelido`, endereço, tipo, situação, áreas, CIB e códigos do IRPF. `nos_alugueis` diz se toda a equipe vê o imóvel ou só quem vê o patrimônio | `municipio` |
 | `imovel_proprietario` | Percentual de cada proprietário nos aluguéis e rateios | `imovel`, `proprietario` |
 | `unidade` | Sala ou apartamento: código, andar, áreas, situação, quem usa, condomínio e IPTU padrão | `imovel`, `matricula_iptu`, `proprietario` |
 | `matricula_iptu` | Inscrições de IPTU e a área de cada uma | `imovel` |
@@ -211,7 +212,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - `ratear_iptu(imóvel, ano)` e `acerto_iptu(imóvel, ano)`: dividem o IPTU e calculam o saldo entre os proprietários. A primeira grava com permissão própria e confere dentro dela se a pessoa pode lançar e ver o imóvel.
 - `valor_vigente(contrato, conta, data)`: valor válido naquela data.
 - `papel_atual`, `pode_ler`, `pode_lancar`, `e_admin`, `pode_ver_patrimonio`, `pode_editar_patrimonio`: usadas nas políticas de acesso.
-- Travas no banco: contrato, despesa, rateio e lançamento não aceitam sala de outro imóvel; quem usa a sala precisa ser proprietário do imóvel; o nome do imóvel é único, sem diferenciar maiúsculas nem espaços.
+- Travas no banco: contrato, despesa, rateio e lançamento não aceitam sala de outro imóvel; quem usa a sala precisa ser proprietário do imóvel; o codinome do imóvel (`imovel.nome`) é único e tem sempre duas letras maiúsculas e quatro algarismos.
 - Áreas privadas de arquivos: `contratos` e `documentos` (20 MB por arquivo) e `patrimonio` (50 MB). Os arquivos abrem por link temporário.
 
 ## Regras de negócio
@@ -219,6 +220,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 ### Estrutura e nomes
 - Imóvel, depois sala/apt. Da sala saem o contrato e as receitas; do imóvel e da sala saem as despesas e o IPTU.
 - Nas telas usar **Imóvel** e **Sala/apt**. No código e no banco os nomes são `imovel` e `unidade`, e há trechos antigos com "edificação". Nas mensagens ao locatário, escrever "Sala 101".
+- **Codinome do imóvel** (`imovel.nome`): iniciais das duas primeiras palavras da rua e o número do prédio com quatro algarismos. Rua das Flores Amarelas, 95 = `FA0095`. Rua de uma palavra só usa as duas primeiras letras; sem número, `0000`. A regra está em `src/lib/codinome.ts`. O nome livre fica em `apelido`. A chave técnica das ligações continua sendo o `id`.
 - O contrato pode ter várias salas, sempre do mesmo imóvel. O imóvel vem da sala escolhida.
 - Imóvel sem divisão interna usa uma única sala, "Inteiro".
 - O imóvel escolhido no menu lateral vale para todas as telas e fica guardado no aparelho.
