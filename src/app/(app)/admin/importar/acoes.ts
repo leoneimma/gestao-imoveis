@@ -58,19 +58,27 @@ export async function importarPlanilha(_: Resultado | null, f: FormData): Promis
         imovel_proprietario: ["imovel_id", ids], matricula_iptu: ["imovel_id", ids],
         iptu_anual: ["matricula_id", trocados.flatMap((i) => i.matricula_iptu.map((m) => m.id as string))],
       };
-      const { data: vinculos } = await supabase.from("pat_titular").select("id, pessoa:pessoa_id(nome)").not("pessoa_id", "is", null);
+      const { data: vinculos, error: eV } = await supabase.from("pat_titular").select("id, pessoa:pessoa_id(id, nome, documento, data_obito)").not("pessoa_id", "is", null);
+      if (eV) throw new Error(eV.message);
+      // O titular que está na planilha é trocado pela pessoa nova; o que não está continua cadastrado.
+      type Ligada = { id: string; nome: string; documento: string | null; data_obito: string | null };
+      const ligados = vinculos.map((v) => {
+        const antiga = v.pessoa as unknown as Ligada;
+        return { titular: v.id as string, antiga, nova: tabelas.pessoa.find((p) => (antiga.documento && p.documento === antiga.documento) || chave(p.nome) === chave(antiga.nome)) };
+      });
+      const manter = ligados.filter((l) => !l.nova).map((l) => l.antiga.id);
+      for (const l of ligados) if (l.nova && l.antiga.data_obito) l.nova.data_obito = l.antiga.data_obito;
       for (const t of APAGAR) {
         const q = supabase.from(t).delete();
-        const { error } = await (alvo[t] ? q.in(...alvo[t]) : q.not(CHAVE[t] ?? "id", "is", null));
+        const { error } = await (alvo[t] ? q.in(...alvo[t]) : t === "pessoa" && manter.length ? q.not("id", "in", `(${manter.join(",")})`) : q.not(CHAVE[t] ?? "id", "is", null));
         if (error) throw new Error(`Ao apagar ${t}: ${error.message}`);
       }
-      // Apagar as pessoas soltou os titulares; refaz a ligação com a pessoa de mesmo nome.
+      // Apagar as pessoas soltou os titulares; refaz a ligação com a pessoa nova.
       religar = async () => {
-        for (const v of vinculos ?? []) {
-          const nome = (v.pessoa as unknown as { nome: string }).nome;
-          const pessoa = tabelas.pessoa.find((p) => chave(p.nome) === chave(nome));
-          const { error } = pessoa ? await supabase.from("pat_titular").update({ pessoa_id: pessoa.id }).eq("id", v.id) : { error: null };
-          if (!pessoa || error) plano.avisos.push(`O titular ${nome}, do patrimônio, ficou sem a ligação com a tela Pessoas.`);
+        for (const l of ligados) {
+          if (!l.nova) continue;
+          const { error } = await supabase.from("pat_titular").update({ pessoa_id: l.nova.id }).eq("id", l.titular);
+          if (error) plano.avisos.push(`O titular ${l.antiga.nome}, do patrimônio, ficou sem a ligação com a tela Pessoas.`);
         }
       };
     }

@@ -101,7 +101,7 @@ npm run build
 
 ## Mapa de dados
 
-Situação em produção, conferida em 25/12/2026: 46 tabelas, migrações 0001 a 0009 e 0011 a 0019 aplicadas. A **0010 não existe mais**: nunca foi aplicada e foi substituída pela 0020, com o cálculo corrigido. A **0020 ainda não foi aplicada**: `rateio_iptu` e `acerto_proprietario` existem no código, mas não no banco, e por isso a tela IPTU e rateio não funciona. Só aplicar com autorização do dono.
+Situação em produção, conferida em 25/12/2026: 48 tabelas, migrações 0001 a 0009 e 0011 a 0021 aplicadas. A 0010 não existe: foi substituída pela 0020, com o cálculo corrigido, antes de ser aplicada.
 
 Toda semana é feita uma cópia do banco, com teste de restauração, guardada fora do repositório. A cópia não inclui os arquivos enviados (contratos, documentos e PDFs das matrículas).
 
@@ -125,7 +125,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 
 | Tabela | Guarda | Liga-se a |
 |---|---|---|
-| `pessoa` | Pessoa física ou jurídica: documento, contatos e endereço | `municipio` |
+| `pessoa` | Pessoa física ou jurídica: documento, contatos, endereço e `data_obito` (só pessoa física) | `municipio` |
 | `pessoa_representante` | Quem representa cada empresa, cargo e o principal | `pessoa` (empresa e representante) |
 | `proprietario` | Quais pessoas são donas de imóveis, conta padrão e nome que assina a cobrança (`remetente_nome`) | `pessoa`, `conta_bancaria` |
 | `conta_bancaria` | Banco, agência, conta e chave PIX de cada titular | `pessoa` |
@@ -141,8 +141,8 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 | `matricula_iptu` | Inscrições de IPTU e a área de cada uma | `imovel` |
 | `iptu_anual` | Valor do IPTU de cada inscrição, por ano | `matricula_iptu` |
 | `leitura_consumo` | Leituras de luz e água | `unidade` |
-| `rateio_iptu` (não criada) | Parte de cada sala no IPTU do ano e quem paga | `imovel`, `unidade`, `contrato`, `proprietario` |
-| `acerto_proprietario` (não criada) | Quitação do saldo anual entre os proprietários | `imovel`, `proprietario`, `tipo_conta` |
+| `rateio_iptu` | Parte de cada sala no IPTU do ano e quem paga | `imovel`, `unidade`, `contrato`, `proprietario` |
+| `acerto_proprietario` | Quitação do saldo anual entre os proprietários | `imovel`, `proprietario`, `tipo_conta` |
 
 ### Contratos
 
@@ -175,7 +175,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 | `pat_registro` | Matrículas e transcrições no Registro de Imóveis, inclusive de terceiros, para referência | `imovel` |
 | `pat_ato` | Atos de cada registro (R, AV ou T): data, natureza, valor na moeda da época, ônus, cancelamento e conferência | `pat_registro`, `pat_ato` (o que cancelou) |
 | `pat_ato_parte` | Transmitente, adquirente, credor, usufrutuário | `pat_ato`, `pat_titular` |
-| `pat_titular` | Titulares conforme o registro | `pessoa` |
+| `pat_titular` | Titulares conforme o registro. Ao incluir um titular, o banco o liga a uma pessoa e a cadastra se faltar | `pessoa` |
 | `pat_titularidade` | Fração exata de cada titular, direito (plena, nua ou usufruto), início, fim e ato de origem. `presumida` marca o que falta confirmar | `imovel`, `pat_titular`, `pat_ato` |
 | `pat_certidao` | Certidões: data, folhas e código de autenticidade | `pat_registro`, `pat_arquivo` |
 | `pat_arquivo` | PDFs das matrículas | `pat_registro` |
@@ -208,7 +208,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - `vw_lancamento_saldo`: lançamento com valor pago, saldo e situação. **Para saber o que está pago, usar `situacao` desta visão.** A coluna `status` da tabela fica `aberto` mesmo depois do pagamento.
 - `vw_pat_onus_vigente`: ônus ainda em vigor.
 - `gerar_lancamentos(competência)`: cria os lançamentos do mês sem duplicar.
-- `ratear_iptu(imóvel, ano)` e `acerto_iptu(imóvel, ano)` (na 0020, ainda não aplicada): dividem o IPTU e calculam o saldo entre os proprietários. A primeira grava com permissão própria e confere dentro dela se a pessoa pode lançar e ver o imóvel.
+- `ratear_iptu(imóvel, ano)` e `acerto_iptu(imóvel, ano)`: dividem o IPTU e calculam o saldo entre os proprietários. A primeira grava com permissão própria e confere dentro dela se a pessoa pode lançar e ver o imóvel.
 - `valor_vigente(contrato, conta, data)`: valor válido naquela data.
 - `papel_atual`, `pode_ler`, `pode_lancar`, `e_admin`, `pode_ver_patrimonio`, `pode_editar_patrimonio`: usadas nas políticas de acesso.
 - Travas no banco: contrato, despesa, rateio e lançamento não aceitam sala de outro imóvel; quem usa a sala precisa ser proprietário do imóvel; o nome do imóvel é único, sem diferenciar maiúsculas nem espaços.
@@ -223,6 +223,8 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - Imóvel sem divisão interna usa uma única sala, "Inteiro".
 - O imóvel escolhido no menu lateral vale para todas as telas e fica guardado no aparelho.
 - **Alugado é só o que tem contrato em vigor.** Isso nunca é marcado à mão.
+- Todo titular do patrimônio está em `pessoa`. As partes antigas dos atos que não são titulares ficam só em `pat_ato_parte`, que é restrita.
+- Titular falecido continua como titular até o inventário constar da matrícula. A data fica em `pessoa.data_obito`, e a ficha do imóvel avisa.
 - Percentual nos aluguéis (`imovel_proprietario`) é diferente da propriedade no cartório (`pat_titularidade`). Não misturar.
 
 ### Lançamentos e pagamentos

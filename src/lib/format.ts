@@ -30,6 +30,9 @@ export const pct = (v: number | string | null | undefined, casas = 2) =>
 export const inicioMes = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
 
+/** Data de hoje no Brasil, como AAAA-MM-DD. */
+export const hojeBrasil = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+
 export const addMeses = (iso: string, n: number) => {
   const [y, m] = iso.split("-").map(Number);
   const t = new Date(Date.UTC(y, m - 1 + n, 1));
