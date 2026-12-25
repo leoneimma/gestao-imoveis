@@ -226,7 +226,7 @@ pessoa ── proprietario ── imovel_proprietario (percentual) ── imovel
 - O imóvel escolhido no menu lateral vale para todas as telas e fica guardado no aparelho.
 - **Alugado é só o que tem contrato em vigor.** Isso nunca é marcado à mão.
 - Todo titular do patrimônio está em `pessoa`. As partes antigas dos atos que não são titulares ficam só em `pat_ato_parte`, que é restrita.
-- Titular falecido continua como titular até o inventário constar da matrícula. A data fica em `pessoa.data_obito`, e a ficha do imóvel avisa.
+- Titular falecido continua como titular até o inventário constar da matrícula. A data fica em `pessoa.data_obito`, e a ficha do imóvel avisa. Na tela Pessoas, só o administrador vê e altera a data; no Patrimônio, vê quem tem a permissão da área.
 - Percentual nos aluguéis (`imovel_proprietario`) é diferente da propriedade no cartório (`pat_titularidade`). Não misturar.
 
 ### Lançamentos e pagamentos
