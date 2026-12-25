@@ -31,16 +31,16 @@ export async function importarPlanilha(_: Resultado | null, f: FormData): Promis
     }
 
     // Só os dados dos aluguéis são substituídos. Imóvel com matrícula ou titular, ou fora dos aluguéis, continua com o mesmo código.
-    const { data: todos, error: e0 } = await supabase.from("imovel").select("id, nome, nos_alugueis, pat_registro(id), pat_titularidade(id), matricula_iptu(id)");
+    const { data: todos, error: e0 } = await supabase.from("imovel").select("id, nome, apelido, nos_alugueis, pat_registro(id), pat_titularidade(id), matricula_iptu(id)");
     if (e0) throw new Error(e0.message);
     const atuais = todos.filter((i) => i.nos_alugueis);
     const ficam = todos.filter((i) => !i.nos_alugueis || i.pat_registro.length || i.pat_titularidade.length);
-    // "Prédio 10" na planilha e "PREDIO10" no sistema são o mesmo imóvel.
+    // Reconhece o imóvel pelo codinome ou, se mudou, pelo apelido: "Prédio 10" e "PREDIO10" são o mesmo.
     const chave = (x: unknown) => String(x).normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
     let tabelas = plano.tabelas as Record<string, Record<string, unknown>[]>;
     const aproveitados: typeof todos = [];
     for (const novo of tabelas.imovel) {
-      const antigo = ficam.find((i) => chave(i.nome) === chave(novo.nome));
+      const antigo = ficam.find((i) => i.nome === novo.nome) ?? ficam.find((i) => i.apelido && chave(i.apelido) === chave(novo.apelido));
       if (!antigo) continue;
       aproveitados.push(antigo);
       tabelas = JSON.parse(JSON.stringify(tabelas).replaceAll(String(novo.id), antigo.id));

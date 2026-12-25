@@ -5,7 +5,7 @@ import { identificarEdificacao } from "@/lib/colar-edificacao";
 import { EVENTO_ENDERECO } from "./EnderecoCampos";
 
 const ROTULO: Record<string, string> = {
-  tipo: "Tipo", nome: "Nome", nome_curto: "Saudação", documento: "CPF/CNPJ", rg: "RG", nacionalidade: "Nacionalidade",
+  tipo: "Tipo", nome: "Nome", apelido: "Apelido", nome_curto: "Saudação", documento: "CPF/CNPJ", rg: "RG", nacionalidade: "Nacionalidade",
   estado_civil: "Estado civil", profissao: "Profissão", filiacao_1: "Filiação 1", filiacao_2: "Filiação 2", email: "E-mail", whatsapp: "WhatsApp", telefone: "Telefone",
   observacao: "Observação",
   cep: "CEP", logradouro: "Logradouro", numero: "Número", complemento: "Complemento", bairro: "Bairro", municipio_nome: "Município", uf: "UF",
@@ -19,7 +19,11 @@ const MODOS = {
     exemplo: "Ex.: FULANA DE TAL, brasileira, solteira, dentista, CPF 000.000.000-00, RG 1234567 SSP/RS, residente na Rua X, nº 100, apto 2, bairro Centro, Santo Ângelo/RS, CEP 98801-000, e-mail fulana@exemplo.com, (55) 99999-0000",
   },
   edificacao: {
-    ler: (t: string) => identificarEdificacao(t) as { dados: Record<string, string | undefined>; sobra: string[] },
+    ler: (t: string) => {
+      // O nome do prédio no texto é o apelido; o codinome sai da rua e do número.
+      const { dados: { nome, ...dados }, sobra } = identificarEdificacao(t);
+      return { dados: { ...dados, apelido: nome } as Record<string, string | undefined>, sobra };
+    },
     dica: "Cole o trecho da escritura, matrícula, anúncio ou e-mail com o nome e o endereço do prédio",
     exemplo: "Ex.: Edifício Primavera, prédio comercial, situado na Rua das Flores, nº 100, bairro Centro, Santo Ângelo/RS, CEP 98801-640",
   },
@@ -43,7 +47,7 @@ export function ColarDados({ modo = "pessoa" }: { modo?: keyof typeof MODOS }) {
     }
     const endereco = Object.fromEntries(ENDERECO.filter((k) => dados[k]).map((k) => [k, dados[k]]));
     window.dispatchEvent(new CustomEvent(EVENTO_ENDERECO, { detail: { form, endereco } }));
-    setResultado({ campos: Object.keys(ROTULO).filter((k) => dados[k]).map((k) => [k === "nome" && modo === "edificacao" ? "Nome do imóvel" : ROTULO[k], dados[k]!]), sobra });
+    setResultado({ campos: Object.keys(ROTULO).filter((k) => dados[k]).map((k) => [ROTULO[k], dados[k]!]), sobra });
   }
 
   return (

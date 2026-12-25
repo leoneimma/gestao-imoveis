@@ -10,7 +10,7 @@ import { SeletorEdificacao } from "./SeletorEdificacao";
 
 export function MenuLateral({ admin, patrimonio, email, papel, sair, edificacoes, edif, escolherEdificacao }: {
   admin: boolean; patrimonio: boolean; email: string; papel: string; sair: () => Promise<void>;
-  edificacoes: { id: string; nome: string; alugado: boolean }[]; edif: string; escolherEdificacao: (id: string) => Promise<void>;
+  edificacoes: { id: string; nome: string; apelido: string | null; alugado: boolean }[]; edif: string; escolherEdificacao: (id: string) => Promise<void>;
 }) {
   const pathname = usePathname();
   const [aberto, setAberto] = useState(false);

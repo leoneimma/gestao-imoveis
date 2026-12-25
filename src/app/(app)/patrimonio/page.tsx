@@ -66,7 +66,7 @@ export default async function Patrimonio({ searchParams }: { searchParams: Promi
               const gravames = (onus ?? []).filter((o) => o.imovel_id === i.id);
               return (
                 <tr key={i.id}>
-                  <td><Link className="link" href={`/patrimonio/${i.id}`}>{i.nome}</Link>
+                  <td><Link className="link" href={`/patrimonio/${i.id}`}>{i.nome}</Link>{i.apelido && ` ${i.apelido}`}
                     <div className="text-xs text-slate-500">{[CLASSIFICACOES[i.classificacao], [i.logradouro, i.numero].filter(Boolean).join(", "), i.municipio_nome && `${i.municipio_nome}/${i.uf}`].filter(Boolean).join(" · ")}</div>
                     {(i.contrato as ContratoVigencia[]).some((c) => emVigor(c)) && <span className="badge bg-emerald-100 text-emerald-800">alugado</span>}</td>
                   <td>{!rs.length && <span className="text-slate-500">sem registro</span>}{rs.map((r) => <div key={r.id}><Link className="link whitespace-nowrap" href={`/patrimonio/registro/${r.id}`}>{nomeRegistro(r)}</Link></div>)}

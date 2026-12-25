@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 
-type Edif = { id: string; nome: string; alugado: boolean };
+type Edif = { id: string; nome: string; apelido: string | null; alugado: boolean };
 
 /** Escolha do imóvel, no topo do menu. Vale para todas as telas e fica guardada no aparelho. */
 export function SeletorEdificacao({ edificacoes, atual, escolher }: { edificacoes: Edif[]; atual: string; escolher: (id: string) => Promise<void> }) {
@@ -27,7 +27,7 @@ export function SeletorEdificacao({ edificacoes, atual, escolher }: { edificacoe
           const lista = edificacoes.filter((e) => e.alugado === alugado);
           return lista.length > 0 && (
             <optgroup key={titulo} label={titulo} className="text-slate-900">
-              {lista.map((e) => <option key={e.id} value={e.id} className="text-slate-900">{e.nome}</option>)}
+              {lista.map((e) => <option key={e.id} value={e.id} className="text-slate-900">{e.apelido ? `${e.nome} · ${e.apelido}` : e.nome}</option>)}
             </optgroup>
           );
         })}

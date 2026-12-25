@@ -23,7 +23,7 @@ const T: Tabela[] = [
   { id: "municipio", nome: "municipio", area: "cadastro", col: 0, lin: 7, desc: "Municípios do IBGE, usados nos endereços." },
   { id: "pessoa_representante", nome: "pessoa_representante", area: "cadastro", col: 0, lin: 9, desc: "Liga empresas (PJ) às pessoas físicas que as representam, com o cargo e quem assina por padrão. Usada na qualificação dos contratos." },
   // Coluna 1 – imóvel
-  { id: "imovel", nome: "imovel", area: "imovel", col: 1, lin: 0, desc: "Todos os imóveis, alugados ou não: nome, endereço, áreas, situação, CIB e códigos do Imposto de Renda. Está alugado o imóvel que tem contrato em vigor. O campo nos_alugueis diz se toda a equipe vê o imóvel ou só quem vê o patrimônio." },
+  { id: "imovel", nome: "imovel", area: "imovel", col: 1, lin: 0, desc: "Todos os imóveis, alugados ou não: codinome único (campo nome), apelido, endereço, áreas, situação, CIB e códigos do Imposto de Renda. Está alugado o imóvel que tem contrato em vigor. O campo nos_alugueis diz se toda a equipe vê o imóvel ou só quem vê o patrimônio." },
   { id: "imovel_proprietario", nome: "imovel_proprietario", area: "imovel", col: 1, lin: 1.5, desc: "Percentual de cada proprietário nos aluguéis e rateios. A propriedade registrada em cartório fica em pat_titularidade." },
   { id: "matricula_iptu", nome: "matricula_iptu", area: "imovel", col: 1, lin: 3, desc: "As inscrições de IPTU de cada imóvel, com área." },
   { id: "iptu_anual", nome: "iptu_anual", area: "imovel", col: 1, lin: 4.5, desc: "Valor do IPTU de cada inscrição, por ano. Base do rateio por área." },

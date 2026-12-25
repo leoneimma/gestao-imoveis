@@ -4,6 +4,7 @@ import { moeda, LABEL_SITUACAO, numero, paraCampo } from "@/lib/format";
 import { VIGENCIA, contratosDaSala, emVigor, situacaoSala, type ContratoVigencia } from "@/lib/ocupacao";
 import { Titulo, Campo, Badge, Vazio, Aviso } from "@/components/ui";
 import { EnderecoCampos } from "@/components/EnderecoCampos";
+import { CodinomeCampos } from "@/components/CodinomeCampos";
 import { ColarDados } from "@/components/ColarDados";
 import { ProprietariosCampos } from "@/components/ProprietariosCampos";
 import { BotaoConfirmar } from "@/components/BotaoConfirmar";
@@ -59,6 +60,7 @@ export default async function Imoveis({ searchParams }: { searchParams: Promise<
               <span className={`flex items-center gap-2 ${cor.texto}`}>
                 <span className="inline-block transition-transform group-open:rotate-90">▶</span>
                 <span className="text-lg font-semibold">{im.nome}</span>
+                {im.apelido && <span className="text-sm">{im.apelido}</span>}
                 <span className={`badge ${contratos.length ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{contratos.length ? "Alugado" : "Não alugado"}</span>
                 <span className="text-sm font-normal opacity-75">{unidades.length > 0 && `· ${unidades.length} sala(s)/apt(s)`}{donos && ` · ${donos}`}</span>
               </span>
@@ -102,11 +104,11 @@ export default async function Imoveis({ searchParams }: { searchParams: Promise<
             </div>
             {admin && (
               <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <details className="rounded border border-slate-200 p-3 md:col-span-2"><summary className="cursor-pointer text-sm font-medium">Editar imóvel (nome e endereço)</summary>
+                <details className="rounded border border-slate-200 p-3 md:col-span-2"><summary className="cursor-pointer text-sm font-medium">Editar imóvel (codinome, apelido e endereço)</summary>
                   <form action={salvarImovel} className="mt-3 flex flex-col gap-3">
                     <input type="hidden" name="id" value={im.id} />
                     <ColarDados modo="edificacao" />
-                    <div className="grid grid-cols-2 gap-3"><Campo label="Nome do imóvel"><input className="input" name="nome" required defaultValue={im.nome} /></Campo><Campo label="Tipo"><input className="input" name="tipo" defaultValue={im.tipo} /></Campo></div>
+                    <div className="grid gap-3 sm:grid-cols-3"><CodinomeCampos codinome={im.nome} apelido={im.apelido} /><Campo label="Tipo"><input className="input" name="tipo" defaultValue={im.tipo} /></Campo></div>
                     <EnderecoCampos inicial={im} />
                     <div><button className="btn">Salvar</button></div>
                   </form>
@@ -142,7 +144,7 @@ export default async function Imoveis({ searchParams }: { searchParams: Promise<
         <details className="card"><summary className="cursor-pointer font-medium">Novo imóvel</summary>
           <form action={salvarImovel} className="mt-3 flex flex-col gap-3">
             <ColarDados modo="edificacao" />
-            <div className="grid grid-cols-2 gap-3"><Campo label="Nome do imóvel"><input className="input" name="nome" required placeholder="Ex.: Edifício Primavera" /></Campo><Campo label="Tipo"><input className="input" name="tipo" defaultValue="comercial" /></Campo></div>
+            <div className="grid gap-3 sm:grid-cols-3"><CodinomeCampos /><Campo label="Tipo"><input className="input" name="tipo" defaultValue="comercial" /></Campo></div>
             <EnderecoCampos />
             <ProprietariosCampos pessoas={pessoas ?? []} />
             <div><button className="btn">Salvar</button></div>

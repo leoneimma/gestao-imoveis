@@ -1,3 +1,4 @@
+import { CodinomeCampos } from "@/components/CodinomeCampos";
 import { Campo } from "@/components/ui";
 import { paraCampo } from "@/lib/format";
 import { CLASSIFICACOES, SITUACOES } from "@/lib/patrimonio";
@@ -14,7 +15,7 @@ export function FormImovel({ im }: { im?: Linha }) {
   return (
     <form action={salvarPatImovel} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {im && <input type="hidden" name="id" value={v("id")} />}
-      <Campo label="Nome"><input className="input" name="nome" required defaultValue={v("nome")} /></Campo>
+      <CodinomeCampos codinome={v("nome")} apelido={v("apelido")} />
       <Campo label="Tipo"><select className="input" name="classificacao" defaultValue={v("classificacao")}><option value="">não informado</option>{Object.entries(CLASSIFICACOES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Campo>
       <Campo label="Situação"><select className="input" name="situacao" defaultValue={v("situacao") || "proprio"}>{Object.entries(SITUACOES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Campo>
       {temSalas ? <input type="hidden" name="nos_alugueis" value="sim" /> : <Campo label="Quem vê este imóvel"><select className="input" name="nos_alugueis" defaultValue={im?.nos_alugueis ? "sim" : "nao"}><option value="nao">Só quem vê o patrimônio</option><option value="sim">Toda a equipe</option></select></Campo>}
