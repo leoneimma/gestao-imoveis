@@ -7,6 +7,7 @@ Este arquivo orienta quem mexe no código, com qualquer ferramenta. **Mantenha-o
 
 - Escrever em português simples nas telas, na ajuda, nos commits e nos pull requests. Orientações ao dono do projeto são passo a passo, com links diretos.
 - **O repositório é público.** Não incluir nomes de locatários, CPF, telefone, e-mail, valores de contratos, chaves ou senhas, nem em testes, exemplos, migrações, textos da ajuda, pull requests ou neste arquivo. Nos exemplos, usar nomes e endereços inventados.
+- **O histórico recomeçou em 25/12/2026.** Quem tinha uma cópia do código anterior a essa data deve apagá-la e clonar de novo. Nunca enviar branches nem commits da cópia antiga, porque eles contêm dados pessoais.
 - Nada de mudança no banco de produção, exclusão em massa ou envio de mensagem sem autorização do dono.
 - Fases, versões e tarefas ficam no documento único do projeto, mantido fora do repositório. Quem fizer uma mudança avisa o dono, para que ela seja registrada.
 
