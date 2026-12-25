@@ -19,7 +19,6 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
   const { data: contratos } = nova ? { data: [] } : await supabase
     .from("contrato_parte").select("papel, contrato:contrato_id(id, codigo, status)").eq("pessoa_id", id);
   const ro = !podeLancar(papel);
-  if (p && !admin) delete p.data_obito; // só o administrador vê; assim a data nem chega ao navegador
   type Rep = { id: string; cargo: string | null; principal: boolean; outro: { id: string; nome: string } | null };
   const [{ data: representantes }, { data: representa }, { data: pfs }] = nova ? [{ data: [] }, { data: [] }, { data: [] }] : await Promise.all([
     supabase.from("pessoa_representante").select("id, cargo, principal, outro:representante_id(id, nome)").eq("empresa_id", id),
@@ -57,8 +56,15 @@ export default async function PessoaForm({ params, searchParams }: { params: Pro
           </div>
           <EnderecoCampos inicial={p ?? undefined} />
           <Campo label="Observação"><textarea className="input" rows={2} name="observacao" defaultValue={p?.observacao ?? ""} /></Campo>
-          {/* Só para o administrador. Uso raro: fica por último e fora da tecla Tab, para não ser preenchido sem querer. */}
-          {admin && <Campo label="Data de óbito (só pessoa física)" className="w-full sm:max-w-xs"><input className="input" type="date" name="data_obito" tabIndex={-1} max={hojeBrasil()} defaultValue={p?.data_obito ?? ""} /></Campo>}
+          {/* Óbito: aparece para todos quando há data, mas só o administrador altera. Sem data, só ele vê o link para registrar.
+              Fica por último e fora da tecla Tab, para não ser preenchido sem querer. */}
+          {p?.data_obito ? <Campo label="Data de óbito" className="w-full sm:max-w-xs"><input className="input" type="date" name="data_obito" tabIndex={-1} max={hojeBrasil()} defaultValue={p.data_obito} disabled={!admin} /></Campo>
+            : admin && p?.tipo !== "PJ" && (
+              <details>
+                <summary className="link w-fit cursor-pointer text-sm" tabIndex={-1}>Registrar óbito</summary>
+                <Campo label="Data de óbito (só pessoa física)" className="mt-2 w-full sm:max-w-xs"><input className="input" type="date" name="data_obito" tabIndex={-1} max={hojeBrasil()} /></Campo>
+              </details>
+            )}
           {!ro && <div><button className="btn">Salvar</button></div>}
         </fieldset>
       </form>

@@ -21,7 +21,7 @@ export async function salvarPessoa(f: FormData) {
     nacionalidade: txt(f, "nacionalidade"),
     profissao: txt(f, "profissao"),
     estado_civil: txt(f, "estado_civil"),
-    // Só o administrador vê e altera o óbito. Quando outra pessoa salva, a data gravada não muda.
+    // Só o administrador altera o óbito. Quando outra pessoa salva, a data gravada não muda.
     ...(papel === "admin" && { data_obito }),
     filiacao_1: tipo === "PF" ? txt(f, "filiacao_1") : null,
     filiacao_2: tipo === "PF" ? txt(f, "filiacao_2") : null,
