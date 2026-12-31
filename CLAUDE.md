@@ -36,6 +36,8 @@ Antes de terminar, procure na ajuda o nome das telas, dos botões e das tabelas 
 
 Rotina automática: `vercel.json` chama `/api/cron/indices` todo dia às 9h UTC (6h em Brasília) para buscar os índices no Banco Central. Ela depende de `SUPABASE_SECRET_KEY` e `CRON_SECRET`.
 
+Rotina contra a pausa do banco: `.github/workflows/manter-banco-ativo.yml` consulta o Supabase duas vezes por dia (7h23 e 19h23 em Brasília), porque o plano gratuito pausa o banco com pouco uso em 7 dias. Ela usa a chave pública, guardada no segredo `SUPABASE_PUBLISHABLE_KEY` do GitHub (Settings, Secrets and variables, Actions), e não recebe dados, porque o acesso sem login não vê nenhuma linha. As tabelas consultadas precisam continuar com `select` para `anon`; se isso mudar, ajuste a rotina. O último passo renova o agendamento, que o GitHub desliga após 60 dias sem mudança no código. Se falhar, o GitHub avisa o dono por e-mail.
+
 ### Onde fica cada coisa no código
 
 | Caminho | Conteúdo |

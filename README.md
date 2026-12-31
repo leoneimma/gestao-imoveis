@@ -66,6 +66,10 @@ Endereço de produção: https://meus-imoveis-gestao.vercel.app (projeto `meus-i
 
 As migrações ficam em `supabase/migrations` e são aplicadas em ordem.
 
+O plano gratuito do Supabase pausa o banco com pouco uso. A rotina
+`.github/workflows/manter-banco-ativo.yml` faz consultas simples duas vezes por
+dia para evitar isso e depende do segredo `SUPABASE_PUBLISHABLE_KEY` no GitHub.
+
 ## Desenvolvimento
 
 ```bash
