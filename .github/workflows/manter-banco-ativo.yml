@@ -1,0 +1,51 @@
+# O plano gratuito do Supabase pausa o banco que fica uma semana com pouco uso.
+# Esta rotina faz algumas consultas simples, duas vezes por dia, para isso não acontecer.
+# Ela não lê dados da família: usa a chave pública, sem login, e o banco responde com uma lista vazia.
+name: Manter o banco ativo
+
+on:
+  schedule:
+    - cron: "23 10,22 * * *" # 7h23 e 19h23 em Brasília
+  workflow_dispatch: # botão "Run workflow" na aba Actions
+
+permissions:
+  actions: write # só para renovar o agendamento (último passo)
+
+concurrency:
+  group: manter-banco-ativo
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Consultar o banco
+        env:
+          SUPABASE_URL: https://amfjmxzhmokjwgduroyy.supabase.co
+          SUPABASE_CHAVE: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_CHAVE" ]; then
+            echo "::error::Falta cadastrar o segredo SUPABASE_PUBLISHABLE_KEY em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          falhas=0
+          for tabela in indice indice_valor municipio tipo_conta classe_despesa; do
+            codigo=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --max-time 30 --retry 4 --retry-delay 15 --retry-all-errors \
+              --header "apikey: $SUPABASE_CHAVE" \
+              "$SUPABASE_URL/rest/v1/$tabela?select=*&limit=1") || true
+            echo "$tabela: resposta $codigo"
+            [ "$codigo" = "200" ] || falhas=$((falhas + 1))
+          done
+          if [ "$falhas" -gt 0 ]; then
+            echo "::error::$falhas de 5 consultas falharam. Confira se o banco está pausado em https://supabase.com/dashboard/project/amfjmxzhmokjwgduroyy"
+            exit 1
+          fi
+
+      # O GitHub desliga rotinas agendadas de repositório público após 60 dias sem mudança no código.
+      # Ligar de novo a cada execução reinicia essa contagem.
+      - name: Renovar o agendamento
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/manter-banco-ativo.yml/enable"
