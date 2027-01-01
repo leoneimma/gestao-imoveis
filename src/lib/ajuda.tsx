@@ -192,7 +192,7 @@ export const SECOES: SecaoAjuda[] = [
     resumo: "IGP-M, IPCA, INPC, IPC-Fipe, IVAR.",
     corpo: (
       <>
-        <p>Os índices são buscados no Banco Central todos os dias. O botão <B>Atualizar do Banco Central</B> força a busca na hora.</p>
+        <p>Os índices são buscados no Banco Central todos os dias, entre 6h e 7h. O valor do mês só aparece depois que o Banco Central o publica. O botão <B>Atualizar do Banco Central</B> força a busca na hora.</p>
         <p>O <B>IVAR</B> (FGV) não tem fonte pública automática: digite o valor mensal ou cole a série em <B>Colar série</B>.</p>
       </>
     ),
